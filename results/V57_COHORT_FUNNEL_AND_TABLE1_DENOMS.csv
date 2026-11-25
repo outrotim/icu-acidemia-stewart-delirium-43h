@@ -1,0 +1,3 @@
+database,strict_landmark_n,excl_neuro_n,excl_hypertonic_n,excl_both_overlap_n,excl_neuro_or_hypertonic_total,eligible_n,retested_n,no_retest_n,delirium_events_n,measured_ph_elig_n,unmeasured_ph_elig_n,measured_ph_retested_n,measured_ph_delirium_n,k3_complete_elig_n,k3_incomplete_elig_n
+MIMIC_IV,26930,4799,250,100,4949,21981,15718,6263,2351,14099,7882,10048,1874,21462,519
+eICU_CRD,8213,992,329,32,1289,6924,5106,1818,563,2136,4788,1699,321,5871,1053

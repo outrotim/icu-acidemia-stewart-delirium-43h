@@ -1,0 +1,5 @@
+model,train_n,ext_n,ext_events,ext_hospitals,MIMIC_AUROC,eICU_AUROC,eICU_AUROC_lo,eICU_AUROC_hi,eICU_Brier,eICU_CITL,eICU_Slope,delta_vs_Clin,delta_vs_Clin_lo,delta_vs_Clin_hi,delta_vs_K3,delta_vs_K3_lo,delta_vs_K3_hi
+1_Clinical_Landmark,15333,4323,424,39,0.6868,0.6601,0.6252,0.6904,0.08967,-0.389,0.746,0.0,0.0,0.0,-0.0102,-0.0256,0.0028
+2_Clinical_Plus_LockedK3,15333,4323,424,39,0.6975,0.6702,0.6384,0.703,0.08945,-0.377,0.737,0.0102,-0.0028,0.0256,0.0,0.0,0.0
+3_Clinical_Plus_StewartAxes,15333,4323,424,39,0.7196,0.6945,0.662,0.7258,0.08939,-0.419,0.699,0.0344,0.0124,0.0535,0.0243,-0.0005,0.0435
+4_Clinical_Plus_Stewart_Plus_K3,15333,4323,424,39,0.7214,0.6968,0.6651,0.7273,0.08957,-0.43,0.7,0.0367,0.0166,0.059,0.0266,0.0068,0.0446

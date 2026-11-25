@@ -1,0 +1,10 @@
+# Strictly ignore all patient-level EHR data & local secrets
+private/
+*.env
+.env*
+*_lm24_r3.csv
+*_stewart_day1_v4.csv
+*.parquet
+*.gz
+__pycache__/
+.DS_Store

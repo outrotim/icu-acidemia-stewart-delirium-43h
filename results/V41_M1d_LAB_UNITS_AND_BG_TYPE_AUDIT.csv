@@ -1,0 +1,44 @@
+database,audit_domain,analyte,category,n_rows,pct_of_analyte,n_hospitals
+eICU_CRD,PreFilter_SysAndInterface_Units,ca_tot,sys=mg/dL | int=mg/dL,13373,93.48,
+eICU_CRD,PreFilter_SysAndInterface_Units,ca_tot,sys=mg/dL | int=mg/dl,483,3.38,
+eICU_CRD,PreFilter_SysAndInterface_Units,ca_tot,sys=mg/dL | int=MG/DL,449,3.14,
+eICU_CRD,PostHarmonization_Units,ca_tot,mg/dL,14305,100.0,42.0
+eICU_CRD,PreFilter_SysAndInterface_Units,ca_ion,sys=mg/dL | int=mmol/L,3115,57.44,
+eICU_CRD,PreFilter_SysAndInterface_Units,ca_ion,sys=mg/dL | int=mg/dL,2181,40.22,
+eICU_CRD,PreFilter_SysAndInterface_Units,ca_ion,sys=mg/dL | int=mEq/L,97,1.79,
+eICU_CRD,PreFilter_SysAndInterface_Units,ca_ion,sys=mg/dL | int=MG/DL,30,0.55,
+eICU_CRD,PostHarmonization_Units,ca_ion,mg/dL -> mmol/L (/4.008),5200,96.01,31.0
+eICU_CRD,PostHarmonization_Units,ca_ion,unconverted mmol/L (kept),216,3.99,1.0
+eICU_CRD,PreFilter_SysAndInterface_Units,mg,sys=mg/dL | int=mg/dL,7727,95.54,
+eICU_CRD,PreFilter_SysAndInterface_Units,mg,sys=mg/dL | int=mg/dl,205,2.53,
+eICU_CRD,PreFilter_SysAndInterface_Units,mg,sys=mg/dL | int=MG/DL,156,1.93,
+eICU_CRD,PostHarmonization_Units,mg,mg/dL,8088,100.0,42.0
+eICU_CRD,PreFilter_SysAndInterface_Units,po4,sys=mg/dL | int=mg/dL,5172,93.97,
+eICU_CRD,PreFilter_SysAndInterface_Units,po4,sys=mg/dL | int=MG/DL,205,3.72,
+eICU_CRD,PreFilter_SysAndInterface_Units,po4,sys=mg/dL | int=mg/dl,127,2.31,
+eICU_CRD,PostHarmonization_Units,po4,mg/dL,5500,100.0,41.0
+eICU_CRD,PreFilter_SysAndInterface_Units,alb,sys=g/dL | int=g/dL,6254,79.59,
+eICU_CRD,PreFilter_SysAndInterface_Units,alb,sys=g/dL | int=gm/dL,1074,13.67,
+eICU_CRD,PreFilter_SysAndInterface_Units,alb,sys=g/dL | int=G/DL,256,3.26,
+eICU_CRD,PreFilter_SysAndInterface_Units,alb,sys=g/dL | int=g/dl,203,2.58,
+eICU_CRD,PreFilter_SysAndInterface_Units,alb,sys=g/dL | int=gm/dl,71,0.9,
+eICU_CRD,PostHarmonization_Units,alb,g/dL,7856,100.0,41.0
+eICU_CRD,PreFilter_SysAndInterface_Units,lac,sys=mmol/L | int=mmol/L,7390,96.39,
+eICU_CRD,PreFilter_SysAndInterface_Units,lac,sys=mmol/L | int=mMol/L,163,2.13,
+eICU_CRD,PreFilter_SysAndInterface_Units,lac,sys=mmol/L | int=mEq/L,114,1.49,
+eICU_CRD,PostHarmonization_Units,lac,mmol/L,7666,100.0,38.0
+eICU_CRD,PreFilter_SysAndInterface_Units,bicarb,sys=mmol/L | int=mmol/L,16568,59.48,
+eICU_CRD,PreFilter_SysAndInterface_Units,bicarb,sys=mmol/L | int=mEq/L,5632,20.22,
+eICU_CRD,PreFilter_SysAndInterface_Units,bicarb,sys=(blank) | int=mmol/L,3094,11.11,
+eICU_CRD,PreFilter_SysAndInterface_Units,bicarb,sys=mmol/L | int=MEQ/L,1883,6.76,
+eICU_CRD,PreFilter_SysAndInterface_Units,bicarb,sys=mmol/L | int=meq/l,358,1.29,
+eICU_CRD,PostHarmonization_Units,bicarb,mmol/L,24420,88.84,41.0
+eICU_CRD,PostHarmonization_Units,bicarb,(blank),3067,11.16,18.0
+eICU_CRD,PreFilter_SysAndInterface_Units,ph,sys=(blank) | int=(blank),8047,95.17,
+eICU_CRD,PreFilter_SysAndInterface_Units,ph,sys=(blank) | int=units,408,4.83,
+eICU_CRD,PostHarmonization_Units,ph,(blank),8455,100.0,38.0
+MIMIC_IV,LastDay1_pH_Specimen_BySpecimenID,ph_last_24h,ART.,8406,59.62,1.0
+MIMIC_IV,LastDay1_pH_Specimen_BySpecimenID,ph_last_24h,VEN.,4789,33.97,1.0
+MIMIC_IV,LastDay1_pH_Specimen_BySpecimenID,ph_last_24h,MIX.,454,3.22,1.0
+MIMIC_IV,LastDay1_pH_Specimen_BySpecimenID,ph_last_24h,CENTRAL VENOUS.,258,1.83,1.0
+MIMIC_IV,LastDay1_pH_Specimen_BySpecimenID,ph_last_24h,UNSPECIFIED,192,1.36,1.0

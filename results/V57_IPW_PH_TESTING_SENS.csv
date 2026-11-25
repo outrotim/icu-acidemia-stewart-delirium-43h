@@ -1,0 +1,11 @@
+database,spec,exposure,label,n_elig_pool,n_retested_ph,delirium_events,boot_ok,ph_propensity_AUROC,ph_propensity_clipped_pct,joint_w_med,joint_w_p99,joint_w_max,joint_ESS,joint_ESS_pct,max_abs_SMD_before,max_abs_SMD_after,med_abs_SMD_before,med_abs_SMD_after,aOR,aOR_lo,aOR_hi,P_boot,rd_pp,rd_lo,rd_hi
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,acidemia_ph735,Acidemia (pH < 7.35),21981,10048,1874,200,0.8289,1.19,0.87,2.414,2.414,8380.0,83.4,0.341,0.016,0.049,0.004,1.3315,1.1709,1.5251,0.01,3.46,1.87,5.23
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,ph_last_24h,Blood-gas pH (per -0.10),21981,10048,1874,200,0.8289,1.19,0.87,2.414,2.414,8380.0,83.4,0.341,0.016,0.049,0.004,1.2457,1.1143,1.3814,0.01,,,
+MIMIC_IV,IPOW_x_IPW_pH_Unclipped,acidemia_ph735,Acidemia (pH < 7.35),21981,10048,1874,200,0.8289,1.19,0.868,2.408,4.544,8319.8,82.8,0.341,0.018,0.049,0.004,1.3312,1.1756,1.5227,0.01,3.47,1.9,5.26
+MIMIC_IV,IPOW_x_IPW_pH_Unclipped,ph_last_24h,Blood-gas pH (per -0.10),21981,10048,1874,200,0.8289,1.19,0.868,2.408,4.544,8319.8,82.8,0.341,0.018,0.049,0.004,1.2427,1.1115,1.3776,0.01,,,
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,acidemia_ph735,Acidemia (pH < 7.35),6924,1699,321,200,0.8279,0.56,0.464,4.685,4.686,877.6,51.7,0.762,0.039,0.124,0.013,2.0497,1.3998,2.6299,0.01,9.43,4.18,13.19
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,ph_last_24h,Blood-gas pH (per -0.10),6924,1699,321,200,0.8279,0.56,0.464,4.685,4.686,877.6,51.7,0.762,0.039,0.124,0.013,1.5784,1.3347,1.8227,0.01,,,
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Unclipped,acidemia_ph735,Acidemia (pH < 7.35),6924,1699,321,200,0.8279,0.56,0.459,4.635,8.532,842.1,49.6,0.762,0.037,0.124,0.012,2.0227,1.384,2.6398,0.01,9.27,4.07,13.03
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Unclipped,ph_last_24h,Blood-gas pH (per -0.10),6924,1699,321,200,0.8279,0.56,0.459,4.635,8.532,842.1,49.6,0.762,0.037,0.124,0.012,1.5754,1.3413,1.84,0.01,,,
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,acidemia_ph735,Acidemia (pH < 7.35),6677,1699,321,200,0.8493,5.05,0.464,5.816,5.816,780.1,45.9,0.747,0.047,0.123,0.013,1.9099,1.2342,2.6531,0.0398,8.52,2.33,13.7
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,ph_last_24h,Blood-gas pH (per -0.10),6677,1699,321,200,0.8493,5.05,0.464,5.816,5.816,780.1,45.9,0.747,0.047,0.123,0.013,1.5388,1.3091,1.8208,0.01,,,

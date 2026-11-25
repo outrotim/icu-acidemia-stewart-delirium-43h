@@ -1,0 +1,11 @@
+database,model_step,n_shared,events,boot_ok,E2_aOR,E2_lo,E2_hi,E2_P_boot,E2_RD_pp,E2_RD_lo,E2_RD_hi,model_AUROC,model_logLik,two_dLL_vs_NoE2
+MIMIC_IV,0_Clinical_Plus_E2,2841,630,150,1.878,1.466,2.379,1.053e-06,9.09,5.36,12.92,0.7782,-1160.7629,
+MIMIC_IV,1_Clinical_Plus_pH_Plus_E2,2841,630,150,1.769,1.401,2.308,9.909e-06,8.12,4.49,12.16,0.7801,-1155.4224,
+MIMIC_IV,2_Clinical_Plus_Routine_pHLacBUN_Plus_E2,2841,630,150,1.262,0.937,1.644,0.09437,3.11,-0.83,6.6,0.7906,-1137.1949,
+MIMIC_IV,3_Clinical_Plus_AllConstituents_With_pH_Plus_E2,2841,630,150,0.929,0.679,1.267,0.6429,-0.93,-4.49,2.94,0.7971,-1124.5097,0.174
+MIMIC_IV,4_Clinical_Plus_AllConstituents_With_pH_NoE2,2841,630,150,,,,,,,,0.7969,-1124.5967,
+eICU_CRD,0_Clinical_Plus_E2,528,102,150,0.973,0.519,2.257,0.9453,-0.38,-8.02,10.76,0.7008,-215.8377,
+eICU_CRD,1_Clinical_Plus_pH_Plus_E2,528,102,150,0.903,0.414,2.194,0.8133,-1.37,-9.84,10.42,0.7085,-213.6036,
+eICU_CRD,2_Clinical_Plus_Routine_pHLacBUN_Plus_E2,528,102,150,0.698,0.268,1.338,0.3623,-4.58,-13.12,3.26,0.7271,-210.3576,
+eICU_CRD,3_Clinical_Plus_AllConstituents_With_pH_Plus_E2,528,102,150,0.532,0.153,1.04,0.1676,-7.55,-16.05,0.42,0.7424,-204.3725,2.9936
+eICU_CRD,4_Clinical_Plus_AllConstituents_With_pH_NoE2,528,102,150,,,,,,,,0.7323,-205.8693,
