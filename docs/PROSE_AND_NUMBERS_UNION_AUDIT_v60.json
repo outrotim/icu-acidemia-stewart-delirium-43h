@@ -1,0 +1,120 @@
+{
+  "version": "v6.0",
+  "audit_mode": "Subset-Exact + Union-Complete + Flagship-Medical-Prose-13-Gate-Strict",
+  "prose_gate_reports": {
+    "TrackA_EN": {
+      "verdict": "PASS",
+      "summary": {
+        "1_prose_backtick_tokens": 0,
+        "2_body_list_or_enum_items": 0,
+        "3_pipeline_jargon_hits": 0,
+        "4_misplaced_defensive_hits": 0,
+        "5_parenthetical_overstuffing_hits": 0,
+        "6_ai_cliche_hits": 0,
+        "7_title_craftsmanship_hits": 0,
+        "8_ai_participial_opener_hits": 0,
+        "9_abstract_number_density_hits": 0,
+        "10_sentence_length_readability_hits": 0,
+        "11_narrative_stat_jargon_hits": 0,
+        "12_four_ban_eng_internal_coined_audit_hits": 0,
+        "13_chinese_translationese_hits": 0,
+        "14_abstract_narrative_hook_hits": 0,
+        "15_defensive_audit_backflow_hits": 0,
+        "16_supp_methods_segregation_hits": 0
+      }
+    },
+    "TrackB_EN": {
+      "verdict": "PASS",
+      "summary": {
+        "1_prose_backtick_tokens": 0,
+        "2_body_list_or_enum_items": 0,
+        "3_pipeline_jargon_hits": 0,
+        "4_misplaced_defensive_hits": 0,
+        "5_parenthetical_overstuffing_hits": 0,
+        "6_ai_cliche_hits": 0,
+        "7_title_craftsmanship_hits": 0,
+        "8_ai_participial_opener_hits": 0,
+        "9_abstract_number_density_hits": 0,
+        "10_sentence_length_readability_hits": 0,
+        "11_narrative_stat_jargon_hits": 0,
+        "12_four_ban_eng_internal_coined_audit_hits": 0,
+        "13_chinese_translationese_hits": 0,
+        "14_abstract_narrative_hook_hits": 0,
+        "15_defensive_audit_backflow_hits": 0,
+        "16_supp_methods_segregation_hits": 0
+      }
+    },
+    "TrackA_ZH": {
+      "verdict": "PASS",
+      "summary": {
+        "1_prose_backtick_tokens": 0,
+        "2_body_list_or_enum_items": 0,
+        "3_pipeline_jargon_hits": 0,
+        "4_misplaced_defensive_hits": 0,
+        "5_parenthetical_overstuffing_hits": 0,
+        "6_ai_cliche_hits": 0,
+        "7_title_craftsmanship_hits": 0,
+        "8_ai_participial_opener_hits": 0,
+        "9_abstract_number_density_hits": 0,
+        "10_sentence_length_readability_hits": 0,
+        "11_narrative_stat_jargon_hits": 0,
+        "12_four_ban_eng_internal_coined_audit_hits": 0,
+        "13_chinese_translationese_hits": 0,
+        "14_abstract_narrative_hook_hits": 0,
+        "15_defensive_audit_backflow_hits": 0,
+        "16_supp_methods_segregation_hits": 0
+      }
+    },
+    "TrackB_ZH": {
+      "verdict": "PASS",
+      "summary": {
+        "1_prose_backtick_tokens": 0,
+        "2_body_list_or_enum_items": 0,
+        "3_pipeline_jargon_hits": 0,
+        "4_misplaced_defensive_hits": 0,
+        "5_parenthetical_overstuffing_hits": 0,
+        "6_ai_cliche_hits": 0,
+        "7_title_craftsmanship_hits": 0,
+        "8_ai_participial_opener_hits": 0,
+        "9_abstract_number_density_hits": 0,
+        "10_sentence_length_readability_hits": 0,
+        "11_narrative_stat_jargon_hits": 0,
+        "12_four_ban_eng_internal_coined_audit_hits": 0,
+        "13_chinese_translationese_hits": 0,
+        "14_abstract_narrative_hook_hits": 0,
+        "15_defensive_audit_backflow_hits": 0,
+        "16_supp_methods_segregation_hits": 0
+      }
+    }
+  },
+  "table_prose_union_audit": {
+    "TrackA_EN": {
+      "total_canonical_anchors": 317,
+      "headline_anchors_exact_in_prose_and_table1": "59/59",
+      "anchors_cited_in_main_manuscript": 101,
+      "anchors_covered_by_prose_union_tables_and_esm": "317/317 (100.0%)",
+      "table1_cells_exact": "114/114"
+    },
+    "TrackB_EN": {
+      "total_canonical_anchors": 317,
+      "headline_anchors_exact_in_prose_and_table1": "59/59",
+      "anchors_cited_in_main_manuscript": 101,
+      "anchors_covered_by_prose_union_tables_and_esm": "317/317 (100.0%)",
+      "table1_cells_exact": "114/114"
+    },
+    "TrackA_ZH": {
+      "total_canonical_anchors": 317,
+      "headline_anchors_exact_in_prose_and_table1": "59/59",
+      "anchors_cited_in_main_manuscript": 88,
+      "anchors_covered_by_prose_union_tables_and_esm": "317/317 (100.0%)",
+      "table1_cells_exact": "114/114"
+    },
+    "TrackB_ZH": {
+      "total_canonical_anchors": 317,
+      "headline_anchors_exact_in_prose_and_table1": "59/59",
+      "anchors_cited_in_main_manuscript": 88,
+      "anchors_covered_by_prose_union_tables_and_esm": "317/317 (100.0%)",
+      "table1_cells_exact": "114/114"
+    }
+  }
+}

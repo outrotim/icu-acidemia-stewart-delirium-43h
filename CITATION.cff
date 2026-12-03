@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this code or canonical aggregate outputs, please cite the accompanying manuscript."
-title: "Blood-gas acidemia, physicochemical acid-base axes, and dynamic risk of ICU delirium across 43 US hospitals (Reproducible Code v5.8)"
-version: "5.8.0"
-date-released: "2026-11-25"
+title: "Blood-gas acidemia, physicochemical acid-base axes, and dynamic risk of ICU delirium across 43 US hospitals (Reproducible Code v6.0)"
+version: "6.0.0"
+date-released: "2026-12-01"
 authors:
   - family-names: "[INSERT_LAST_NAME]"
     given-names: "[INSERT_FIRST_NAME]"

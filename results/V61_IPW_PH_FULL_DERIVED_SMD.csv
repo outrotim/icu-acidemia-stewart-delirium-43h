@@ -1,0 +1,213 @@
+database,spec,variable,category,Target_AllEligible,Measured_pH_Unweighted,Measured_pH_JointIPW,SMD_Before,SMD_After_JointIPW
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,age,in_model,65.20 ± 16.20,65.04 ± 15.98,65.15 ± 16.10,0.0099,0.0034
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,female,in_model,41.6%,41.4%,42.1%,0.0028,0.0107
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,is_surg,in_model,61.8%,64.1%,61.2%,0.0461,0.0133
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,is_cardiac_surg,in_model,29.3%,30.6%,27.5%,0.0279,0.0397
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,vent_24h,in_model,36.3%,48.5%,35.0%,0.2489,0.0265
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,vaso_24h,in_model,16.0%,22.6%,15.7%,0.1698,0.0075
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,propofol_24h,in_model,32.1%,41.8%,30.8%,0.2015,0.0271
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,benzo_24h,in_model,10.6%,13.2%,11.0%,0.0816,0.0138
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,dex_24h,in_model,5.2%,6.8%,5.1%,0.0659,0.0058
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,opioid_24h,in_model,45.6%,53.4%,44.8%,0.1554,0.0156
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,rass_min_24h,in_model,-1.55 ± 1.95,-2.00 ± 2.02,-1.51 ± 1.93,0.2238,0.0206
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,n_cam_early,in_model,2.32 ± 1.17,2.25 ± 1.17,2.33 ± 1.18,0.0554,0.0079
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,comorb_dm,in_model,30.4%,32.4%,30.0%,0.0432,0.0091
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,comorb_ckd,in_model,19.6%,21.4%,20.0%,0.047,0.0103
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,comorb_hf,in_model,26.9%,30.3%,27.2%,0.075,0.0054
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,comorb_liver,in_model,8.9%,10.2%,9.5%,0.0415,0.0197
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,comorb_dementia,in_model,2.2%,2.1%,2.3%,0.0107,0.0047
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,comorb_alcohol,in_model,7.9%,8.4%,8.4%,0.018,0.0181
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,log_cr_base,in_model,0.77 ± 0.37,0.79 ± 0.39,0.77 ± 0.37,0.0693,0.0004
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,base_hgb,in_model,11.14 ± 2.30,11.04 ± 2.31,11.10 ± 2.32,0.0428,0.0189
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,log_wbc_base,in_model,2.45 ± 0.51,2.48 ± 0.52,2.44 ± 0.53,0.0676,0.0072
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,sofa_nonbg_24h,UNMODELED_NONBG_SOFA_TOTAL,5.11 ± 3.22,6.12 ± 3.21,5.24 ± 3.13,0.3147,0.0435
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,sofa_nonbg_noncns_24h,DAY1_NONBG_SEVERITY,3.53 ± 2.30,4.13 ± 2.38,3.67 ± 2.27,0.2585,0.0643
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,gcs_min,DAY1_NONBG_SEVERITY,10.77 ± 5.13,9.59 ± 5.25,10.81 ± 5.11,0.227,0.0079
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,map_val,DAY1_NONBG_SEVERITY,60.19 ± 11.50,58.91 ± 11.23,59.80 ± 11.55,0.1129,0.0337
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,hr_val,DAY1_NONBG_SEVERITY,102.97 ± 20.58,104.95 ± 20.55,104.99 ± 20.81,0.0963,0.0975
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,rr_val,DAY1_NONBG_SEVERITY,28.46 ± 6.46,29.03 ± 6.75,29.25 ± 6.76,0.0874,0.1193
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,temp_val,DAY1_NONBG_SEVERITY,37.30 ± 0.59,37.36 ± 0.63,37.33 ± 0.62,0.102,0.0542
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,plt_val,DAY1_NONBG_SEVERITY,192.33 ± 98.64,187.61 ± 99.11,189.29 ± 99.98,0.0478,0.0306
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,bili_val,DAY1_NONBG_SEVERITY,1.77 ± 4.12,1.89 ± 4.32,1.74 ± 3.91,0.0267,0.0084
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,uo_24h,DAY1_NONBG_SEVERITY,1871.78 ± 1182.80,1862.70 ± 1238.22,1883.46 ± 1235.36,0.0075,0.0097
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,lm24_bun,NONBG_CHEMISTRY,23.86 ± 19.57,25.67 ± 21.31,24.30 ± 19.66,0.0887,0.0222
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,lm24_osm_eff,NONBG_CHEMISTRY,282.41 ± 8.69,282.64 ± 8.74,282.66 ± 8.39,0.0263,0.0294
+MIMIC_IV,IPOW_x_IPW_pH_Clipped1_99,lm24_cl,NONBG_CHEMISTRY,103.46 ± 5.41,103.54 ± 5.59,103.47 ± 5.36,0.0146,0.0035
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,age,in_model,65.20 ± 16.20,65.04 ± 15.98,65.20 ± 16.05,0.0099,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,female,in_model,41.6%,41.4%,41.6%,0.0028,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,is_surg,in_model,61.8%,64.1%,61.8%,0.0461,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,is_cardiac_surg,in_model,29.3%,30.6%,29.3%,0.0279,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,vent_24h,in_model,36.3%,48.5%,36.3%,0.2489,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,vaso_24h,in_model,16.0%,22.6%,16.0%,0.1698,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,propofol_24h,in_model,32.1%,41.8%,32.1%,0.2015,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,benzo_24h,in_model,10.6%,13.2%,10.6%,0.0816,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,dex_24h,in_model,5.2%,6.8%,5.2%,0.0659,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,opioid_24h,in_model,45.6%,53.4%,45.6%,0.1554,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,rass_min_24h,in_model,-1.55 ± 1.95,-2.00 ± 2.02,-1.55 ± 1.94,0.2238,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,n_cam_early,in_model,2.32 ± 1.17,2.25 ± 1.17,2.32 ± 1.17,0.0554,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,comorb_dm,in_model,30.4%,32.4%,30.4%,0.0432,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,comorb_ckd,in_model,19.6%,21.4%,19.6%,0.047,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,comorb_hf,in_model,26.9%,30.3%,26.9%,0.075,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,comorb_liver,in_model,8.9%,10.2%,8.9%,0.0415,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,comorb_dementia,in_model,2.2%,2.1%,2.2%,0.0107,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,comorb_alcohol,in_model,7.9%,8.4%,7.9%,0.018,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,log_cr_base,in_model,0.77 ± 0.37,0.79 ± 0.39,0.76 ± 0.36,0.0693,0.0115
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,base_hgb,in_model,11.14 ± 2.30,11.04 ± 2.31,11.14 ± 2.30,0.0428,0.0014
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,log_wbc_base,in_model,2.45 ± 0.51,2.48 ± 0.52,2.45 ± 0.50,0.0676,0.0005
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,sofa_nonbg_24h,UNMODELED_NONBG_SOFA_TOTAL,5.11 ± 3.22,6.12 ± 3.21,5.10 ± 3.19,0.3147,0.001
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,sofa_nonbg_noncns_24h,DAY1_NONBG_SEVERITY,3.53 ± 2.30,4.13 ± 2.38,3.53 ± 2.25,0.2585,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,gcs_min,DAY1_NONBG_SEVERITY,10.77 ± 5.13,9.59 ± 5.25,10.77 ± 5.15,0.227,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,map_val,DAY1_NONBG_SEVERITY,60.19 ± 11.50,58.91 ± 11.23,60.19 ± 11.49,0.1129,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,hr_val,DAY1_NONBG_SEVERITY,102.97 ± 20.58,104.95 ± 20.55,102.97 ± 20.58,0.0963,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,rr_val,DAY1_NONBG_SEVERITY,28.46 ± 6.46,29.03 ± 6.75,28.46 ± 6.46,0.0874,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,temp_val,DAY1_NONBG_SEVERITY,37.30 ± 0.59,37.36 ± 0.63,37.30 ± 0.59,0.102,0.0006
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,plt_val,DAY1_NONBG_SEVERITY,192.33 ± 98.64,187.61 ± 99.11,192.32 ± 100.68,0.0478,0.0001
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,bili_val,DAY1_NONBG_SEVERITY,1.77 ± 4.12,1.89 ± 4.32,1.69 ± 3.93,0.0267,0.0215
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,uo_24h,DAY1_NONBG_SEVERITY,1871.78 ± 1182.80,1862.70 ± 1238.22,1870.76 ± 1210.24,0.0075,0.0009
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,lm24_bun,NONBG_CHEMISTRY,23.86 ± 19.57,25.67 ± 21.31,23.84 ± 19.67,0.0887,0.001
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,lm24_osm_eff,NONBG_CHEMISTRY,282.41 ± 8.69,282.64 ± 8.74,282.41 ± 8.72,0.0263,0.0
+MIMIC_IV,IPOW_x_IPW_pH_SevAug_Clip1_99,lm24_cl,NONBG_CHEMISTRY,103.46 ± 5.41,103.54 ± 5.59,103.46 ± 5.49,0.0146,0.0003
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,age,in_model,63.40 ± 16.68,63.77 ± 15.72,63.36 ± 16.51,0.023,0.0028
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,female,in_model,47.7%,47.1%,47.5%,0.0128,0.0038
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,is_surg,in_model,18.0%,27.1%,19.0%,0.2189,0.0261
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,is_cardiac_surg,in_model,6.6%,14.3%,5.9%,0.2551,0.0282
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,vent_24h,in_model,15.6%,43.7%,15.0%,0.6452,0.0187
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,vaso_24h,in_model,11.4%,20.3%,11.2%,0.2447,0.0082
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,propofol_24h,in_model,10.3%,24.9%,10.1%,0.3917,0.0064
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,benzo_24h,in_model,19.5%,27.8%,18.3%,0.1966,0.0294
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,dex_24h,in_model,6.0%,16.6%,5.5%,0.3418,0.0185
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,opioid_24h,in_model,40.1%,50.8%,36.8%,0.2157,0.0675
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,rass_min_24h,in_model,-0.93 ± 1.16,-1.72 ± 1.43,-0.90 ± 1.14,0.6121,0.0242
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,n_cam_early,in_model,3.43 ± 3.98,3.34 ± 4.05,3.40 ± 3.80,0.0219,0.0076
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,comorb_dm,in_model,31.1%,32.4%,32.8%,0.0282,0.0362
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,comorb_ckd,in_model,14.4%,14.9%,14.6%,0.0134,0.0052
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,comorb_hf,in_model,20.8%,25.4%,21.1%,0.1098,0.0084
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,comorb_liver,in_model,2.4%,1.8%,2.1%,0.0382,0.0191
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,comorb_dementia,in_model,3.1%,3.4%,3.2%,0.0146,0.0065
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,comorb_alcohol,in_model,1.9%,1.3%,2.5%,0.0486,0.0408
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,log_cr_base,in_model,0.87 ± 0.44,0.89 ± 0.45,0.87 ± 0.43,0.0511,0.0074
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,base_hgb,in_model,11.81 ± 2.74,11.78 ± 2.63,11.82 ± 2.68,0.0095,0.0049
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,log_wbc_base,in_model,2.45 ± 0.50,2.53 ± 0.51,2.47 ± 0.55,0.1482,0.0261
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,sofa_nonbg_24h,UNMODELED_NONBG_SOFA_TOTAL,3.25 ± 2.80,5.04 ± 3.19,3.47 ± 2.83,0.5991,0.0778
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,sofa_nonbg_noncns_24h,DAY1_NONBG_SEVERITY,2.53 ± 2.23,3.55 ± 2.49,2.57 ± 2.29,0.4299,0.0175
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,gcs_min,DAY1_NONBG_SEVERITY,13.36 ± 3.03,11.32 ± 3.98,13.03 ± 3.11,0.5783,0.1075
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,map_val,DAY1_NONBG_SEVERITY,85.64 ± 41.37,85.20 ± 44.71,87.19 ± 43.43,0.01,0.0367
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,hr_val,DAY1_NONBG_SEVERITY,102.61 ± 30.82,108.36 ± 29.72,108.64 ± 30.09,0.1896,0.1979
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,rr_val,DAY1_NONBG_SEVERITY,25.82 ± 14.71,27.71 ± 14.82,29.09 ± 14.34,0.128,0.2248
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,temp_val,DAY1_NONBG_SEVERITY,36.45 ± 0.76,36.36 ± 0.99,36.49 ± 0.81,0.1044,0.042
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,plt_val,DAY1_NONBG_SEVERITY,204.41 ± 98.73,197.15 ± 101.61,204.30 ± 100.65,0.0724,0.0011
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,bili_val,DAY1_NONBG_SEVERITY,1.14 ± 1.90,1.23 ± 1.84,1.21 ± 2.09,0.0451,0.0335
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,uo_24h,DAY1_NONBG_SEVERITY,1750.57 ± 1798.09,1632.74 ± 1512.77,1740.55 ± 1631.84,0.0709,0.0058
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,lm24_bun,NONBG_CHEMISTRY,25.49 ± 19.86,27.48 ± 20.44,26.59 ± 20.17,0.0984,0.0548
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,lm24_osm_eff,NONBG_CHEMISTRY,284.33 ± 9.68,285.43 ± 10.23,284.71 ± 10.12,0.1102,0.0383
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,lm24_cl,NONBG_CHEMISTRY,104.24 ± 6.16,104.57 ± 6.48,103.89 ± 6.22,0.0525,0.0569
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,apache_score,UNMODELED_APACHE,54.47 ± 22.72,67.03 ± 25.95,59.29 ± 23.35,0.5152,0.2092
+eICU_CRD,IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99,aps_score,UNMODELED_APACHE,42.51 ± 20.70,55.08 ± 24.51,47.30 ± 21.20,0.5544,0.2289
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,age,in_model,63.40 ± 16.68,63.77 ± 15.72,63.40 ± 16.45,0.023,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,female,in_model,47.7%,47.1%,47.7%,0.0128,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,is_surg,in_model,18.0%,27.1%,18.0%,0.2189,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,is_cardiac_surg,in_model,6.6%,14.3%,6.6%,0.2551,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,vent_24h,in_model,15.6%,43.7%,15.6%,0.6452,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,vaso_24h,in_model,11.4%,20.3%,11.4%,0.2447,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,propofol_24h,in_model,10.3%,24.9%,10.3%,0.3917,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,benzo_24h,in_model,19.5%,27.8%,19.5%,0.1966,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,dex_24h,in_model,6.0%,16.6%,6.0%,0.3418,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,opioid_24h,in_model,40.1%,50.8%,40.1%,0.2157,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,rass_min_24h,in_model,-0.93 ± 1.16,-1.72 ± 1.43,-0.93 ± 1.14,0.6121,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,n_cam_early,in_model,3.43 ± 3.98,3.34 ± 4.05,3.43 ± 3.96,0.0219,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,comorb_dm,in_model,31.1%,32.4%,31.1%,0.0282,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,comorb_ckd,in_model,14.4%,14.9%,14.4%,0.0134,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,comorb_hf,in_model,20.8%,25.4%,20.8%,0.1098,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,comorb_liver,in_model,2.4%,1.8%,2.4%,0.0382,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,comorb_dementia,in_model,3.1%,3.4%,3.1%,0.0146,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,comorb_alcohol,in_model,1.9%,1.3%,1.9%,0.0486,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,log_cr_base,in_model,0.87 ± 0.44,0.89 ± 0.45,0.86 ± 0.44,0.0511,0.0047
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,base_hgb,in_model,11.81 ± 2.74,11.78 ± 2.63,11.81 ± 2.70,0.0095,0.001
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,log_wbc_base,in_model,2.45 ± 0.50,2.53 ± 0.51,2.45 ± 0.49,0.1482,0.0002
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,sofa_nonbg_24h,UNMODELED_NONBG_SOFA_TOTAL,3.25 ± 2.80,5.04 ± 3.19,3.29 ± 2.77,0.5991,0.0167
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,sofa_nonbg_noncns_24h,DAY1_NONBG_SEVERITY,2.53 ± 2.23,3.55 ± 2.49,2.53 ± 2.28,0.4299,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,gcs_min,DAY1_NONBG_SEVERITY,13.36 ± 3.03,11.32 ± 3.98,13.38 ± 2.81,0.5783,0.0062
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,map_val,DAY1_NONBG_SEVERITY,85.64 ± 41.37,85.20 ± 44.71,85.27 ± 41.11,0.01,0.0089
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,hr_val,DAY1_NONBG_SEVERITY,102.61 ± 30.82,108.36 ± 29.72,102.67 ± 30.57,0.1896,0.0018
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,rr_val,DAY1_NONBG_SEVERITY,25.82 ± 14.71,27.71 ± 14.82,25.86 ± 14.60,0.128,0.0024
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,temp_val,DAY1_NONBG_SEVERITY,36.45 ± 0.76,36.36 ± 0.99,36.45 ± 0.75,0.1044,0.0002
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,plt_val,DAY1_NONBG_SEVERITY,204.41 ± 98.73,197.15 ± 101.61,204.26 ± 97.81,0.0724,0.0015
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,bili_val,DAY1_NONBG_SEVERITY,1.14 ± 1.90,1.23 ± 1.84,1.09 ± 1.68,0.0451,0.0288
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,uo_24h,DAY1_NONBG_SEVERITY,1750.57 ± 1798.09,1632.74 ± 1512.77,1792.80 ± 1702.50,0.0709,0.0241
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,lm24_bun,NONBG_CHEMISTRY,25.49 ± 19.86,27.48 ± 20.44,26.16 ± 20.09,0.0984,0.0333
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,lm24_osm_eff,NONBG_CHEMISTRY,284.33 ± 9.68,285.43 ± 10.23,284.29 ± 10.35,0.1102,0.0046
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,lm24_cl,NONBG_CHEMISTRY,104.24 ± 6.16,104.57 ± 6.48,104.28 ± 6.25,0.0525,0.006
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,apache_score,UNMODELED_APACHE,54.47 ± 22.72,67.03 ± 25.95,56.22 ± 22.56,0.5152,0.0775
+eICU_CRD,IPOW_x_IPW_pH_SevAug_42H_Clip1_99,aps_score,UNMODELED_APACHE,42.51 ± 20.70,55.08 ± 24.51,44.15 ± 20.30,0.5544,0.0804
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,age,in_model,63.69 ± 16.44,63.77 ± 15.72,63.12 ± 16.86,0.005,0.0346
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,female,in_model,47.2%,47.1%,46.7%,0.0017,0.0086
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,is_surg,in_model,18.1%,27.1%,19.5%,0.2168,0.0361
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,is_cardiac_surg,in_model,6.8%,14.3%,6.1%,0.2466,0.0278
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,vent_24h,in_model,16.0%,43.7%,15.3%,0.6362,0.0187
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,vaso_24h,in_model,11.5%,20.3%,10.8%,0.2419,0.0226
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,propofol_24h,in_model,10.5%,24.9%,10.3%,0.3851,0.0066
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,benzo_24h,in_model,19.7%,27.8%,18.6%,0.1917,0.0271
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,dex_24h,in_model,6.2%,16.6%,5.7%,0.3334,0.0187
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,opioid_24h,in_model,40.3%,50.8%,38.2%,0.2115,0.0429
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,rass_min_24h,in_model,-0.93 ± 1.16,-1.72 ± 1.43,-0.90 ± 1.14,0.6111,0.0259
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,n_cam_early,in_model,3.46 ± 3.99,3.34 ± 4.05,3.43 ± 3.82,0.0297,0.0066
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,comorb_dm,in_model,31.2%,32.4%,32.8%,0.0263,0.0353
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,comorb_ckd,in_model,14.3%,14.9%,15.4%,0.0163,0.0293
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,comorb_hf,in_model,21.0%,25.4%,21.2%,0.105,0.0065
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,comorb_liver,in_model,2.4%,1.8%,2.0%,0.0409,0.0307
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,comorb_dementia,in_model,3.2%,3.4%,3.4%,0.0123,0.0135
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,comorb_alcohol,in_model,1.9%,1.3%,2.3%,0.0524,0.0244
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,log_cr_base,in_model,0.86 ± 0.44,0.89 ± 0.45,0.88 ± 0.45,0.0543,0.0237
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,base_hgb,in_model,11.81 ± 2.74,11.78 ± 2.63,11.81 ± 2.70,0.0126,0.0003
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,log_wbc_base,in_model,2.45 ± 0.50,2.53 ± 0.51,2.48 ± 0.53,0.1504,0.0527
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,sofa_nonbg_24h,UNMODELED_NONBG_SOFA_TOTAL,3.26 ± 2.80,5.04 ± 3.19,3.44 ± 2.83,0.596,0.0651
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,sofa_nonbg_noncns_24h,DAY1_NONBG_SEVERITY,2.53 ± 2.23,3.55 ± 2.49,2.54 ± 2.26,0.4287,0.0029
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,gcs_min,DAY1_NONBG_SEVERITY,13.35 ± 3.03,11.32 ± 3.98,13.00 ± 3.18,0.574,0.1132
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,map_val,DAY1_NONBG_SEVERITY,85.68 ± 41.55,85.20 ± 44.71,87.22 ± 43.50,0.011,0.0363
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,hr_val,DAY1_NONBG_SEVERITY,102.64 ± 30.96,108.36 ± 29.72,108.72 ± 30.43,0.1885,0.1981
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,rr_val,DAY1_NONBG_SEVERITY,26.03 ± 14.80,27.71 ± 14.82,28.56 ± 14.25,0.1135,0.1741
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,temp_val,DAY1_NONBG_SEVERITY,36.45 ± 0.76,36.36 ± 0.99,36.47 ± 0.84,0.1054,0.0256
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,plt_val,DAY1_NONBG_SEVERITY,204.22 ± 98.48,197.15 ± 101.61,203.21 ± 98.05,0.0706,0.0103
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,bili_val,DAY1_NONBG_SEVERITY,1.15 ± 1.90,1.23 ± 1.84,1.13 ± 1.84,0.0438,0.0074
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,uo_24h,DAY1_NONBG_SEVERITY,1738.47 ± 1786.59,1632.74 ± 1512.77,1725.15 ± 1600.49,0.0639,0.0079
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,lm24_bun,NONBG_CHEMISTRY,25.50 ± 19.83,27.48 ± 20.44,27.03 ± 20.62,0.0981,0.0754
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,lm24_osm_eff,NONBG_CHEMISTRY,284.40 ± 9.66,285.43 ± 10.23,285.03 ± 10.36,0.1036,0.0625
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,lm24_cl,NONBG_CHEMISTRY,104.26 ± 6.14,104.57 ± 6.48,103.94 ± 6.31,0.0489,0.0521
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,apache_score,UNMODELED_APACHE,54.49 ± 22.72,67.03 ± 25.95,59.08 ± 23.59,0.5141,0.198
+eICU_CRD,IPOW_x_IPW_pH_HospFE_35H_Clip1_99,aps_score,UNMODELED_APACHE,42.51 ± 20.70,55.08 ± 24.51,47.24 ± 21.47,0.5544,0.2244
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,age,in_model,63.69 ± 16.44,63.77 ± 15.72,63.69 ± 16.51,0.005,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,female,in_model,47.2%,47.1%,47.2%,0.0017,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,is_surg,in_model,18.1%,27.1%,18.1%,0.2168,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,is_cardiac_surg,in_model,6.8%,14.3%,6.8%,0.2466,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,vent_24h,in_model,16.0%,43.7%,16.0%,0.6362,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,vaso_24h,in_model,11.5%,20.3%,11.5%,0.2419,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,propofol_24h,in_model,10.5%,24.9%,10.5%,0.3851,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,benzo_24h,in_model,19.7%,27.8%,19.7%,0.1917,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,dex_24h,in_model,6.2%,16.6%,6.2%,0.3334,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,opioid_24h,in_model,40.3%,50.8%,40.3%,0.2115,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,rass_min_24h,in_model,-0.93 ± 1.16,-1.72 ± 1.43,-0.93 ± 1.14,0.6111,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,n_cam_early,in_model,3.46 ± 3.99,3.34 ± 4.05,3.46 ± 3.97,0.0297,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,comorb_dm,in_model,31.2%,32.4%,31.2%,0.0263,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,comorb_ckd,in_model,14.3%,14.9%,14.3%,0.0163,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,comorb_hf,in_model,21.0%,25.4%,21.0%,0.105,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,comorb_liver,in_model,2.4%,1.8%,2.4%,0.0409,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,comorb_dementia,in_model,3.2%,3.4%,3.2%,0.0123,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,comorb_alcohol,in_model,1.9%,1.3%,1.9%,0.0524,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,log_cr_base,in_model,0.86 ± 0.44,0.89 ± 0.45,0.86 ± 0.44,0.0543,0.0004
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,base_hgb,in_model,11.81 ± 2.74,11.78 ± 2.63,11.82 ± 2.71,0.0126,0.0009
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,log_wbc_base,in_model,2.45 ± 0.50,2.53 ± 0.51,2.45 ± 0.50,0.1504,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,sofa_nonbg_24h,UNMODELED_NONBG_SOFA_TOTAL,3.26 ± 2.80,5.04 ± 3.19,3.29 ± 2.80,0.596,0.0135
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,sofa_nonbg_noncns_24h,DAY1_NONBG_SEVERITY,2.53 ± 2.23,3.55 ± 2.49,2.53 ± 2.28,0.4287,0.0
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,gcs_min,DAY1_NONBG_SEVERITY,13.35 ± 3.03,11.32 ± 3.98,13.36 ± 2.87,0.574,0.0041
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,map_val,DAY1_NONBG_SEVERITY,85.68 ± 41.55,85.20 ± 44.71,85.43 ± 41.37,0.011,0.006
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,hr_val,DAY1_NONBG_SEVERITY,102.64 ± 30.96,108.36 ± 29.72,102.67 ± 30.78,0.1885,0.0012
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,rr_val,DAY1_NONBG_SEVERITY,26.03 ± 14.80,27.71 ± 14.82,26.07 ± 14.71,0.1135,0.0022
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,temp_val,DAY1_NONBG_SEVERITY,36.45 ± 0.76,36.36 ± 0.99,36.45 ± 0.76,0.1054,0.0001
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,plt_val,DAY1_NONBG_SEVERITY,204.22 ± 98.48,197.15 ± 101.61,204.18 ± 98.46,0.0706,0.0004
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,bili_val,DAY1_NONBG_SEVERITY,1.15 ± 1.90,1.23 ± 1.84,1.11 ± 1.71,0.0438,0.0187
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,uo_24h,DAY1_NONBG_SEVERITY,1738.47 ± 1786.59,1632.74 ± 1512.77,1768.92 ± 1618.56,0.0639,0.0179
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,lm24_bun,NONBG_CHEMISTRY,25.50 ± 19.83,27.48 ± 20.44,26.27 ± 19.92,0.0981,0.0387
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,lm24_osm_eff,NONBG_CHEMISTRY,284.40 ± 9.66,285.43 ± 10.23,284.34 ± 10.51,0.1036,0.006
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,lm24_cl,NONBG_CHEMISTRY,104.26 ± 6.14,104.57 ± 6.48,104.13 ± 6.25,0.0489,0.0213
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,apache_score,UNMODELED_APACHE,54.49 ± 22.72,67.03 ± 25.95,56.63 ± 22.83,0.5141,0.094
+eICU_CRD,IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99,aps_score,UNMODELED_APACHE,42.51 ± 20.70,55.08 ± 24.51,44.46 ± 20.64,0.5544,0.0948

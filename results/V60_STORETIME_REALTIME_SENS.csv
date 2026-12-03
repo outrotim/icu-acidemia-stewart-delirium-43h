@@ -1,0 +1,4 @@
+database,availability_rule,n_chart_ph_elig,n_avail24_ph_elig,n_lost_ph_elig,n_changed_or_lost_elig,n_changed_or_lost_ret,n_crossed_735_elig,n_crossed_735_ret,n,events,boot_ok,aOR,aOR_lo,aOR_hi,RD_pp,RD_lo,RD_hi
+MIMIC_IV,storetime_le_24h,14099,14093,6,87,74,16,15,10041,1873,150,1.312,1.173,1.473,3.47,1.96,5.06
+eICU_CRD,labresultrevisedoffset_le_24h,2248,2238,10,26,22,5,5,1791,334,150,1.886,1.54,2.32,9.51,5.73,13.76
+eICU_CRD,labresultoffset_le_revisedoffset_le_24h,2248,2191,57,105,93,16,14,1748,328,150,1.862,1.507,2.317,9.39,5.59,13.76

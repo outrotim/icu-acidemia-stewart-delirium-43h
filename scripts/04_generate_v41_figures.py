@@ -94,6 +94,35 @@ l4c  = pd.read_csv(RES / "V41_L4c_COX_TIMESPLIT_PH.csv")
 cif  = pd.read_csv(RES / "V5_FIG_AJ_CIF_CURVES.csv")
 rtab = pd.read_csv(RES / "V5_FIG_AJ_RISK_TABLE.csv")
 m4c  = pd.read_csv(RES / "V41_M4c_UNIFIED_EXTERNAL_PREDICTION.csv")
+fun  = pd.read_csv(RES / "V57_COHORT_FUNNEL_AND_TABLE1_DENOMS.csv").set_index("database")
+h17_sum = pd.read_csv(RES / "V57_HOSPITAL_RECALIBRATION_17H.csv")
+hg_dca = pd.read_csv(RES / "V58_HOSP_GROUPED_OOF_DCA.csv")
+loc_dca = pd.read_csv(RES / "V60_LOCAL_HOSP_DCA.csv")
+g0_aud = pd.read_csv(RES / "V4_G0_STEWART_COVERAGE_AUDIT.csv")
+g36_st = pd.read_csv(RES / "V61_G36_JOINT_BIAS_STRESS_TEST.csv") if (RES / "V61_G36_JOINT_BIAS_STRESS_TEST.csv").exists() else pd.DataFrame()
+g36_loho = pd.read_csv(RES / "V61_G36_EICU_LOHO_APACHE_BENCHMARK.csv") if (RES / "V61_G36_EICU_LOHO_APACHE_BENCHMARK.csv").exists() else pd.DataFrame()
+
+N_M_STR  = int(fun.loc["MIMIC_IV", "strict_landmark_n"])
+N_E_STR  = int(fun.loc["eICU_CRD", "strict_landmark_n"])
+N_M_EXCL = int(fun.loc["MIMIC_IV", "excl_neuro_or_hypertonic_total"])
+N_E_EXCL = int(fun.loc["eICU_CRD", "excl_neuro_or_hypertonic_total"])
+N_M_ELG  = int(fun.loc["MIMIC_IV", "eligible_n"])
+N_E_ELG  = int(fun.loc["eICU_CRD", "eligible_n"])
+N_TOT_ELG = N_M_ELG + N_E_ELG
+N_M_RET  = int(fun.loc["MIMIC_IV", "retested_n"])
+N_E_RET  = int(fun.loc["eICU_CRD", "retested_n"])
+N_M_EV   = int(fun.loc["MIMIC_IV", "delirium_events_n"])
+N_E_EV   = int(fun.loc["eICU_CRD", "delirium_events_n"])
+N_M_PH_E = int(fun.loc["MIMIC_IV", "measured_ph_elig_n"])
+N_E_PH_E = int(fun.loc["eICU_CRD", "measured_ph_elig_n"])
+N_M_PH_R = int(fun.loc["MIMIC_IV", "measured_ph_retested_n"])
+N_E_PH_R = int(fun.loc["eICU_CRD", "measured_ph_retested_n"])
+N_M_PH_EV = int(fun.loc["MIMIC_IV", "measured_ph_delirium_n"])
+N_E_PH_EV = int(fun.loc["eICU_CRD", "measured_ph_delirium_n"])
+N_M_K3_E = int(fun.loc["MIMIC_IV", "k3_complete_elig_n"])
+N_E_K3_E = int(fun.loc["eICU_CRD", "k3_complete_elig_n"])
+N_M_K3_INC = int(fun.loc["MIMIC_IV", "k3_incomplete_elig_n"])
+N_E_K3_INC = int(fun.loc["eICU_CRD", "k3_incomplete_elig_n"])
 cal  = pd.read_csv(RES / "V41_M4e_CALIBRATION_DECILES.csv")
 h17  = pd.read_csv(RES / "V5_FIG_HOSPITAL_CALIBRATION_POINTS.csv")
 
@@ -175,8 +204,8 @@ ax_b.axvspan(7.25, 7.35, color=C_WARN, alpha=0.70, zorder=0)
 ax_b.axvline(7.35, color=C_E, ls="--", lw=1.1, zorder=1)
 ax_b.text(7.345, 7.2, "Acidemia\n(pH < 7.35)", color=C_E, fontsize=8.4, fontweight="bold", ha="right", va="bottom")
 
-for db, col, ls_s, lbl in [("MIMIC_IV", C_M, "-", "MIMIC-IV (n = 10,048)"),
-                           ("eICU_CRD", C_E, "--", "eICU-CRD (n = 1,699)")]:
+for db, col, ls_s, lbl in [("MIMIC_IV", C_M, "-", f"MIMIC-IV (n = {N_M_PH_R:,})"),
+                           ("eICU_CRD", C_E, "--", f"eICU-CRD (n = {N_E_PH_R:,})")]:
     sub = spl[(spl.database == db) & (spl.variable == "BloodGas_pH") & (spl.x >= 7.25) & (spl.x <= 7.49)].sort_values("x")
     ax_b.fill_between(sub.x, sub.ci_lo_pct, sub.ci_hi_pct, color=col, alpha=0.16, lw=0, zorder=2)
     ax_b.plot(sub.x, sub.prob_pct, color=col, lw=2.3, ls=ls_s, label=lbl, zorder=3)
@@ -200,11 +229,13 @@ ax_c.axvspan(290, 301, color=C_WARN, alpha=0.70, zorder=0)
 ax_c.axvline(275, color=C_M1, ls=":", lw=1.0, zorder=1)
 ax_c.axvline(290, color=C_E, ls="--", lw=1.1, zorder=1)
 ax_c.text(282.5, 22.0, "Reference\n(275–290)", color=C_M1, fontsize=8.2, fontweight="bold", ha="center", va="top")
-ax_c.text(290.8, 22.0, "Hypertonicity (>290)\nMIMIC 1.29 · eICU 1.36",
-          color=C_E, fontsize=8.0, fontweight="bold", ha="left", va="top")
+_ton_m = m2b[(m2b.database == "MIMIC_IV") & (m2b.contrast == "Eff_Tonicity >290 vs 275-290")].iloc[0]
+_ton_e = m2b[(m2b.database == "eICU_CRD") & (m2b.contrast == "Eff_Tonicity >290 vs 275-290")].iloc[0]
+ax_c.text(290.8, 22.0, f"Exploratory (>290)\nPrimary: {rhu(_ton_m.aOR,2)} / {rhu(_ton_e.aOR,2)}\n(eICU null under joint stress)",
+          color=C_E, fontsize=7.6, fontweight="bold", ha="left", va="top")
 
-for db, col, ls_s, lbl in [("MIMIC_IV", C_M, "-", "MIMIC-IV (n = 15,383)"),
-                           ("eICU_CRD", C_E, "--", "eICU-CRD (n = 4,421)")]:
+for db, col, ls_s, lbl in [("MIMIC_IV", C_M, "-", f"MIMIC-IV (n = {int(_ton_m.n):,})"),
+                           ("eICU_CRD", C_E, "--", f"eICU-CRD (n = {int(_ton_e.n):,})")]:
     sub = spl[(spl.database == db) & (spl.variable == "Effective_Tonicity") & (spl.x >= 266) & (spl.x <= 300)].sort_values("x")
     ax_c.fill_between(sub.x, sub.ci_lo_pct, sub.ci_hi_pct, color=col, alpha=0.16, lw=0, zorder=2)
     ax_c.plot(sub.x, sub.prob_pct, color=col, lw=2.3, ls=ls_s, label=lbl, zorder=3)
@@ -222,11 +253,12 @@ ax_c.legend(frameon=False, loc="lower left", bbox_to_anchor=(0.01, 0.16))
 # --- Panel d: Nested E2 Attenuation Step-Down (MIMIC pH + Chemistry Subset) ---
 ax_d = fig.add_subplot(gs[1, 1]); ptag(ax_d, "d", x=-0.13, y=1.05)
 
+_m3c_3 = m3c[(m3c.database == "MIMIC_IV") & (m3c.model_step == "3_Clinical_Plus_AllConstituents_With_pH_Plus_E2")].iloc[0]
 e2_steps = [
     ("0_Clinical_Plus_E2",                             "Clinical + Composite E2\n(base)"),
     ("1_Clinical_Plus_pH_Plus_E2",                     "+ Blood-gas pH"),
     ("2_Clinical_Plus_Routine_pHLacBUN_Plus_E2",       "+ Routine pH, Lac, BUN"),
-    ("3_Clinical_Plus_AllConstituents_With_pH_Plus_E2","+ All continuous chemistry\n(incl. pH; 2Δℓ = 0.17)"),
+    ("3_Clinical_Plus_AllConstituents_With_pH_Plus_E2",f"+ All continuous chemistry\n(incl. pH; 2Δℓ = {rhu(_m3c_3.two_dLL_vs_NoE2, 2)})"),
 ]
 ye2 = np.arange(len(e2_steps))[::-1]
 for i, y in enumerate(ye2):
@@ -252,7 +284,7 @@ ax_d.xaxis.set_minor_locator(NullLocator()); ax_d.xaxis.set_minor_formatter(Null
 ax_d.set_xticks([0.6, 1.0, 1.5, 2.0, 2.5]); ax_d.set_xticklabels(["0.6", "1.0", "1.5", "2.0", "2.5"])
 ax_d.set_xlim(0.58, 3.45); ax_d.set_ylim(-0.55, 3.55)
 ax_d.set_yticks(ye2); ax_d.set_yticklabels([x[1] for x in e2_steps], fontsize=8.5)
-ax_d.set_xlabel("Residual E2 vs E0 aOR (MIMIC pH + chemistry, n = 2,841)")
+ax_d.set_xlabel(f"Residual E2 vs E0 aOR (MIMIC pH + chemistry, n = {int(_m3c_3.n_shared):,})")
 ax_d.set_title("Adding pH & continuous labs attenuated E2", loc="left", pad=10)
 
 save_both(fig, "Figure1_v41_AcidBase_Physicochemical_Disentanglement")
@@ -293,7 +325,7 @@ state_box(ax_s, 0.15, 1.85, 3.00, 1.95, "CAM-positive", "Delirium in-ICU\norigin
 # Destination cards (right — evenly spaced across 6 competing destinations, zero internal audit boast)
 dest_specs = [
     (7.85, "CAM-negative (ref)", "Remained delirium-free", "#eef7f3", C_M1, "#0f4231"),
-    (6.20, "Delirium (CAM+)",    "Acidemia OR 1.28–1.57",  "#fbdcd3", C_E,  "#7a2611"),
+    (6.20, "Delirium (CAM+)",    f"Acidemia OR {rhu(l1[(l1.database=='MIMIC_IV')&(l1.spec=='Primary_AnyInICUPos')&(l1.from_state=='CAM_Neg')&(l1.to_state=='POS')&(l1.exposure=='Day1_Acidemia_pH_lt735')].iloc[0].trans_OR,2)}–{rhu(l1[(l1.database=='eICU_CRD')&(l1.spec=='Primary_AnyInICUPos')&(l1.from_state=='CAM_Neg')&(l1.to_state=='POS')&(l1.exposure=='Day1_Acidemia_pH_lt735')].iloc[0].trans_OR,2)}",  "#fbdcd3", C_E,  "#7a2611"),
     (4.55, "Coma / UTA",         "RASS ≤ −4 or unable",    "#f3ecf8", "#7a4d96", "#46265c"),
     (2.90, "Unassessed in ICU",  "No valid screen on d",   "#fcf6e4", "#b8902a", "#5e470e"),
     (1.25, "Discharged alive",   "Absorbing live ICU exit","#eef2f5", C_REF, "#2b3b47"),
@@ -323,7 +355,9 @@ arrow(ax_s, (3.26, 3.10), (5.84, 8.20), C_M, 1.90, -0.24, ls="--", alpha=0.95, z
 ax_s.text(4.56, 7.48, "Onset", fontsize=7.7, fontweight="bold", color=C_E,
           ha="center", va="center", zorder=5,
           bbox=dict(boxstyle="round,pad=0.14", fc="white", ec=C_E, lw=0.75))
-ax_s.text(3.68, 4.55, "Resolution\nPOS→NEG\n(0.70 / 0.86)", fontsize=7.0, fontweight="bold", color=C_M,
+_res_m = rhu(l1[(l1.database=='MIMIC_IV')&(l1.spec=='Primary_AnyInICUPos')&(l1.from_state=='CAM_Pos')&(l1.to_state=='NEG')&(l1.exposure=='Day1_Acidemia_pH_lt735')].iloc[0].trans_OR, 2)
+_res_e = rhu(l1[(l1.database=='eICU_CRD')&(l1.spec=='Primary_AnyInICUPos')&(l1.from_state=='CAM_Pos')&(l1.to_state=='NEG')&(l1.exposure=='Day1_Acidemia_pH_lt735')].iloc[0].trans_OR, 2)
+ax_s.text(3.68, 4.55, f"Resolution\nPOS→NEG\n({_res_m} / {_res_e})", fontsize=7.0, fontweight="bold", color=C_M,
           ha="center", va="center", zorder=5,
           bbox=dict(boxstyle="round,pad=0.18", fc="white", ec=C_M, lw=0.70))
 
@@ -445,11 +479,26 @@ gs = fig.add_gridspec(2, 1, height_ratios=[1.12, 1.0], hspace=0.46)
 gs_top = gs[0].subgridspec(1, 2, wspace=0.22)
 gs_bot = gs[1].subgridspec(1, 3, wspace=0.14)
 
+def _fmt_p(p):
+    p = float(p)
+    if p < 1e-3:
+        return f"{p:.1e}".replace("e-0", "e−").replace("e-", "e−")
+    return f"{p:.3f}" if p < 0.05 else f"{p:.2f}"
+
+def _ts_note(db_lbl):
+    c_e = l4c[(l4c.database == db_lbl) & (l4c.exposure == "Day1_Acidemia_pH_lt735") & (l4c.cause_specific_event == "1_First_CAM_Pos") & (l4c.window == "Early_24_72h")].iloc[0]
+    c_l = l4c[(l4c.database == db_lbl) & (l4c.exposure == "Day1_Acidemia_pH_lt735") & (l4c.cause_specific_event == "1_First_CAM_Pos") & (l4c.window == "Late_72_168h")].iloc[0]
+    d_e = l4c[(l4c.database == db_lbl) & (l4c.exposure == "Day1_Acidemia_pH_lt735") & (l4c.cause_specific_event == "2_ICU_Death_Before_CAM") & (l4c.window == "Early_24_72h")].iloc[0]
+    d_l = l4c[(l4c.database == db_lbl) & (l4c.exposure == "Day1_Acidemia_pH_lt735") & (l4c.cause_specific_event == "2_ICU_Death_Before_CAM") & (l4c.window == "Late_72_168h")].iloc[0]
+    return (
+        f"Time-split csHR (24–72 h vs 72–168 h)\n"
+        f"CAM+: {rhu(c_e.csHR,2)} vs {rhu(c_l.csHR,2)} (" + r"$P_{\mathrm{int}}$" + f" = {_fmt_p(c_e.interaction_P)})\n"
+        f"Death: {rhu(d_e.csHR,2)} vs {rhu(d_l.csHR,2)} (" + r"$P_{\mathrm{int}}$" + f" = {_fmt_p(d_e.interaction_P)})"
+    )
+
 for ci, (db_lbl, db_t, early_txt) in enumerate([
-    ("MIMIC_IV", "MIMIC-IV (n = 14,099 measured-pH)",
-     "Time-split csHR (24–72 h vs 72–168 h)\nCAM+: 1.26 vs 0.92 (" + r"$P_{\mathrm{int}}$" + " = 0.007)\nDeath: 3.36 vs 1.20 (" + r"$P_{\mathrm{int}}$" + " = 1.5e−4)"),
-    ("eICU_CRD", "eICU-CRD (35 hospitals, n = 2,136)",
-     "Time-split csHR (24–72 h vs 72–168 h)\nCAM+: 1.48 vs 1.61 (" + r"$P_{\mathrm{int}}$" + " = 0.71)\nDeath: 2.22 vs 1.03 (" + r"$P_{\mathrm{int}}$" + " = 0.11)"),
+    ("MIMIC_IV", f"MIMIC-IV (n = {N_M_PH_E:,} measured-pH)", _ts_note("MIMIC_IV")),
+    ("eICU_CRD", f"eICU-CRD (35 hospitals, n = {N_E_PH_E:,})", _ts_note("eICU_CRD")),
 ]):
     # Subgrid with curve on top and compact Risk Table underneath
     sub_g = gs_top[0, ci].subgridspec(2, 1, height_ratios=[4.2, 1.15], hspace=0.06)
@@ -591,16 +640,18 @@ gs = fig.add_gridspec(1, 3, width_ratios=[1.18, 1.0, 1.02], wspace=0.38)
 
 # --- Panel a: Paired ΔAUROC vs M0 ---
 ax = fig.add_subplot(gs[0, 0]); ptag(ax, "a", x=-0.42, y=1.05)
+_n_e_k3ret = int(m4c[(m4c.eval_subset == "2_Complete_K3_Panel_Subset") & (m4c.model == "M0_Clinical_Landmark")].iloc[0].eicu_n)
+_n_e_7c = int(m4c[(m4c.eval_subset == "5_Complete_7Chem_ZeroChemImp") & (m4c.model == "M0_Clinical_Landmark")].iloc[0].eicu_n)
 f4_rows = [
-    ("All (5,106): + Routine pH/Lac/BUN (M1)",   "1_All_Retested_eICU",            "M1_Clin_Plus_Routine_pHLacBUN",     C_M1,  True),
-    ("All (5,106): + Stewart values (M2)",       "1_All_Retested_eICU",            "M2_Clin_Plus_StewartValues_NoMiss", C_M2,  False),
-    ("All (5,106): + Ordering miss only (M3)",   "1_All_Retested_eICU",            "M3_Clin_Plus_OrderingMissOnly",     C_MISS,False),
-    ("All (5,106): + Stewart & ordering (M4)",   "1_All_Retested_eICU",            "M4_Clin_Plus_Stewart_And_Miss",     "#223843", False),
-    ("Complete panel (4,323): + Composite K=3",  "2_Complete_K3_Panel_Subset",     "M_K3_Locked",                       C_REF, False),
-    ("Measured pH (1,699): + Ordering miss",     "4_Observed_BloodGas_pH_Subset",  "M3_Clin_Plus_OrderingMissOnly",     C_MISS,False),
-    ("Measured pH (1,699): + Routine (M1)",      "4_Observed_BloodGas_pH_Subset",  "M1_Clin_Plus_Routine_pHLacBUN",     C_M1,  True),
-    ("Measured pH (1,699): + Stewart (M2)",      "4_Observed_BloodGas_pH_Subset",  "M2_Clin_Plus_StewartValues_NoMiss", C_E,   False),
-    ("Complete chemistry (664): + Stewart (M2)", "5_Complete_7Chem_ZeroChemImp",   "M2_Clin_Plus_StewartValues_NoMiss", "#7a1f3d", False),
+    (f"All ({N_E_RET:,}): + Routine pH/Lac/BUN (M1)",       "1_All_Retested_eICU",            "M1_Clin_Plus_Routine_pHLacBUN",     C_M1,  True),
+    (f"All ({N_E_RET:,}): + 7-analyte panel (M2)",         "1_All_Retested_eICU",            "M2_Clin_Plus_StewartValues_NoMiss", C_M2,  False),
+    (f"All ({N_E_RET:,}): + Ordering miss only (M3)",      "1_All_Retested_eICU",            "M3_Clin_Plus_OrderingMissOnly",     C_MISS,False),
+    (f"All ({N_E_RET:,}): + 7-analyte & ordering (M4)",    "1_All_Retested_eICU",            "M4_Clin_Plus_Stewart_And_Miss",     "#223843", False),
+    (f"Complete panel ({_n_e_k3ret:,}): + Composite K=3",  "2_Complete_K3_Panel_Subset",     "M_K3_Locked",                       C_REF, False),
+    (f"Measured pH ({N_E_PH_R:,}): + Ordering miss",       "4_Observed_BloodGas_pH_Subset",  "M3_Clin_Plus_OrderingMissOnly",     C_MISS,False),
+    (f"Measured pH ({N_E_PH_R:,}): + Routine (M1)",        "4_Observed_BloodGas_pH_Subset",  "M1_Clin_Plus_Routine_pHLacBUN",     C_M1,  True),
+    (f"Measured pH ({N_E_PH_R:,}): + 7-analyte (M2)",      "4_Observed_BloodGas_pH_Subset",  "M2_Clin_Plus_StewartValues_NoMiss", C_E,   False),
+    (f"Complete 7-chem ({_n_e_7c:,}): + 7-analyte (M2)",   "5_Complete_7Chem_ZeroChemImp",   "M2_Clin_Plus_StewartValues_NoMiss", "#7a1f3d", False),
 ]
 y4 = np.arange(len(f4_rows))[::-1]
 for i, y in enumerate(y4):
@@ -624,28 +675,39 @@ ax.set_xlim(-0.015, 0.108)
 ax.set_xlabel("Paired ΔAUROC vs clinical M0\n(frozen MIMIC-IV models; 500 hospital boots)")
 ax.set_title("External discrimination gain (eICU)", loc="left", pad=10)
 
-# --- Panel b: Pooled External Calibration Deciles (ALL 5,106 eICU; Colorblind & Grayscale Distinct!) ---
+# --- Panel b: Pooled External Calibration Deciles (ALL eICU retested; Colorblind & Grayscale Distinct!) ---
 ax = fig.add_subplot(gs[0, 1]); ptag(ax, "b", x=-0.13, y=1.05)
 ax.plot([0, 46], [0, 46], color="#777777", ls="--", lw=1.0, label="Ideal calibration")
+_r_m0 = m4c[(m4c.eval_subset == "1_All_Retested_eICU") & (m4c.model == "M0_Clinical_Landmark")].iloc[0]
+_r_m1 = m4c[(m4c.eval_subset == "1_All_Retested_eICU") & (m4c.model == "M1_Clin_Plus_Routine_pHLacBUN")].iloc[0]
+_r_m2 = m4c[(m4c.eval_subset == "1_All_Retested_eICU") & (m4c.model == "M2_Clin_Plus_StewartValues_NoMiss")].iloc[0]
 for mod_k, col, mk, ls_m, lw_m, lbl in [
-    ("M0_Clinical_Landmark",              C_REF, "o", ":",  1.6, "Clinical M0 (AUC 0.663 · slope 0.74 · Brier 0.0982)"),
-    ("M1_Clin_Plus_Routine_pHLacBUN",     C_M1,  "^", "-",  2.2, "Routine M1 (AUC 0.676 · slope 0.77 · Brier 0.0970)"),
-    ("M2_Clin_Plus_StewartValues_NoMiss", C_M2,  "s", "--", 1.9, "Stewart M2 (AUC 0.686 · slope 0.69 · Brier 0.0987)"),
+    ("M0_Clinical_Landmark",              C_REF, "o", ":",  1.6, f"Clinical M0 (AUC {rhu(_r_m0.eICU_AUROC,3)} · slope {rhu(_r_m0.eICU_Slope,2)} · Brier {rhu(_r_m0.eICU_Brier,4)})"),
+    ("M1_Clin_Plus_Routine_pHLacBUN",     C_M1,  "^", "-",  2.2, f"Routine M1 (AUC {rhu(_r_m1.eICU_AUROC,3)} · slope {rhu(_r_m1.eICU_Slope,2)} · Brier {rhu(_r_m1.eICU_Brier,4)})"),
+    ("M2_Clin_Plus_StewartValues_NoMiss", C_M2,  "s", "--", 1.9, f"7-Analyte M2 (AUC {rhu(_r_m2.eICU_AUROC,3)} · slope {rhu(_r_m2.eICU_Slope,2)} · Brier {rhu(_r_m2.eICU_Brier,4)})"),
 ]:
     sc = cal[cal.model == mod_k].sort_values("decile")
     ax.plot(sc.pred_mean_pct, sc.obs_mean_pct, marker=mk, color=col, ls=ls_m, lw=lw_m,
             ms=5.2, markeredgecolor="white", markeredgewidth=0.5, label=lbl, zorder=3)
 
-# Annotate M2 top-decile over-prediction cleanly
-ax.annotate("M2 top decile:\n43.4% pred vs 25.1% obs", xy=(43.38, 25.05), xytext=(24.0, 10.2),
-            fontsize=7.9, fontweight="bold", color=C_M2,
-            arrowprops=dict(arrowstyle="->", color=C_M2, lw=1.15, connectionstyle="arc3,rad=0.18"),
-            bbox=dict(boxstyle="round,pad=0.28", fc="#f1f4f9", ec=C_M2, lw=0.8))
+# Symmetrically annotate BOTH M1 and M2 top-decile over-prediction (100% CSV-driven; zero selective highlighting)
+_m1_top = cal[cal.model == "M1_Clin_Plus_Routine_pHLacBUN"].sort_values("decile").iloc[-1]
+_m2_top = cal[cal.model == "M2_Clin_Plus_StewartValues_NoMiss"].sort_values("decile").iloc[-1]
+ax.annotate(f"M1 top decile:\n{rhu(_m1_top.pred_mean_pct,1)}% pred vs {rhu(_m1_top.obs_mean_pct,1)}% obs",
+            xy=(_m1_top.pred_mean_pct, _m1_top.obs_mean_pct), xytext=(18.0, 26.8),
+            fontsize=7.4, fontweight="bold", color=C_M1,
+            arrowprops=dict(arrowstyle="->", color=C_M1, lw=1.05, connectionstyle="arc3,rad=-0.16"),
+            bbox=dict(boxstyle="round,pad=0.25", fc="#eef8f5", ec=C_M1, lw=0.75))
+ax.annotate(f"M2 top decile:\n{rhu(_m2_top.pred_mean_pct,1)}% pred vs {rhu(_m2_top.obs_mean_pct,1)}% obs",
+            xy=(_m2_top.pred_mean_pct, _m2_top.obs_mean_pct), xytext=(24.0, 9.2),
+            fontsize=7.4, fontweight="bold", color=C_M2,
+            arrowprops=dict(arrowstyle="->", color=C_M2, lw=1.05, connectionstyle="arc3,rad=0.18"),
+            bbox=dict(boxstyle="round,pad=0.25", fc="#f1f4f9", ec=C_M2, lw=0.75))
 ax.set_xlim(0, 47.5); ax.set_ylim(0, 35.5)
 ax.set_xlabel("Frozen MIMIC-IV predicted delirium risk (%)")
 ax.set_ylabel("Observed eICU-CRD delirium rate (%)")
-ax.set_title("Pooled calibration (all 5,106 stays)", loc="left", pad=10)
-ax.legend(frameon=False, loc="upper left", fontsize=7.2)
+ax.set_title(f"Pooled calibration (all {N_E_RET:,} stays)", loc="left", pad=10)
+ax.legend(frameon=False, loc="upper left", fontsize=7.0)
 
 # --- Panel c: 17-Hospital External Calibration Heterogeneity (ALL 34/34 frozen points!) ---
 ax = fig.add_subplot(gs[0, 2]); ptag(ax, "c", x=-0.13, y=1.05)
@@ -689,7 +751,7 @@ ax.scatter(h_m1.loc[common_h, "CITL"], h_m1.loc[common_h, "Slope"],
            label=f"Routine M1 (med slope {h_m1.Slope.median():.2f})")
 ax.scatter(h_m2.loc[common_h, "CITL"], h_m2.loc[common_h, "Slope"],
            s=s_sizes, marker="s", color=C_M2, alpha=0.88, edgecolors="white", lw=0.65, zorder=4,
-           label=f"Stewart M2 (med slope {h_m2.Slope.median():.2f})")
+           label=f"7-Analyte M2 (med slope {h_m2.Slope.median():.2f})")
 
 # Median crosshair markers (dark rim = 17-hospital median)
 ax.scatter([h_m1.CITL.median()], [h_m1.Slope.median()], s=125, marker="^", color=C_M1, edgecolors="#111111", lw=1.35, zorder=5)
@@ -724,15 +786,15 @@ ax.text(50.0, 94.9,
         "Blood-Gas Acidemia, Physicochemical Acid–Base Axes, and ICU Delirium",
         ha="center", va="center", fontsize=14.6, fontweight="bold", color="white", zorder=3)
 ax.text(50.0, 91.0,
-        "Strict 24-h RASS-Verified Landmark Across 28,905 Non-Neurological ICU Adults in 43 US Hospitals (MIMIC-IV & eICU-CRD)",
+        f"Strict 24-h RASS-Verified Landmark Across {N_TOT_ELG:,} Non-Neurological ICU Adults in 43 US Hospitals (MIMIC-IV & eICU-CRD)",
         ha="center", va="center", fontsize=9.4, color="#d7eef2", zorder=3)
 
 # --- 2. Compact 4-Step Study-Design Process Ribbon ---
 ribbon_steps = [
-    ("1. Cohorts",        "28,905 ICU Adults",       "21,981 MIMIC · 6,924 eICU (42 hosp)", "#2c4c5b"),
-    ("2. Adjudication",   "Strict 24-h Landmark",    "RASS ≥ −3 verified · 0 post-ICU",     C_M),
-    ("3. Time-Varying",   "Competing Risks & IIW",   "Markov · 200-rep IIW · Cox CIF",      C_E),
-    ("4. Transport",      "Zero-Refit Validation",   "5,106 eICU stays · 39 hospitals",     C_M1),
+    ("1. Cohorts",        f"{N_TOT_ELG:,} ICU Adults",  f"{N_M_ELG:,} MIMIC · {N_E_ELG:,} eICU (42 hosp)", "#2c4c5b"),
+    ("2. Adjudication",   "Strict 24-h Landmark",       "RASS ≥ −3 verified · 0 post-ICU",                  C_M),
+    ("3. Time-Varying",   "Competing Risks & IIW",      "Markov · 200-rep IIW · Cox CIF",                   C_E),
+    ("4. Transport",      "Zero-Refit Validation",      f"{N_E_RET:,} eICU stays · 39 hospitals",           C_M1),
 ]
 rx_starts = [1.8, 26.4, 51.0, 75.6]
 rw = 22.6
@@ -800,33 +862,60 @@ def va_story_card(x, hdr, badge, hdr_col, kpi_bg, kpi_main, kpi_sub, bullets):
                 color="#465766", zorder=3)
         by -= 5.65
 
+_cif_m0 = cif[(cif.database=="MIMIC_IV")&(cif.acidemia==0)&(cif.event=="First_CAM_Pos")&(cif.icu_hour==168)].iloc[0].cif_pct
+_cif_m1 = cif[(cif.database=="MIMIC_IV")&(cif.acidemia==1)&(cif.event=="First_CAM_Pos")&(cif.icu_hour==168)].iloc[0].cif_pct
+_cif_e0 = cif[(cif.database=="eICU_CRD")&(cif.acidemia==0)&(cif.event=="First_CAM_Pos")&(cif.icu_hour==168)].iloc[0].cif_pct
+_cif_e1 = cif[(cif.database=="eICU_CRD")&(cif.acidemia==1)&(cif.event=="First_CAM_Pos")&(cif.icu_hour==168)].iloc[0].cif_pct
+_ipow_m = m2[(m2.database=="MIMIC_IV")&(m2.model_block=="Single_Axis")&(m2.variable=="acidemia_ph735")].iloc[0].aOR
+_ipow_e = m2[(m2.database=="eICU_CRD")&(m2.model_block=="Single_Axis")&(m2.variable=="acidemia_ph735")].iloc[0].aOR
+_mk_d1_m = l1[(l1.database=="MIMIC_IV")&(l1.spec=="Primary_AnyInICUPos")&(l1.from_state=="CAM_Neg")&(l1.to_state=="POS")&(l1.exposure=="Day1_Acidemia_pH_lt735")].iloc[0].trans_OR
+_mk_d1_e = l1[(l1.database=="eICU_CRD")&(l1.spec=="Primary_AnyInICUPos")&(l1.from_state=="CAM_Neg")&(l1.to_state=="POS")&(l1.exposure=="Day1_Acidemia_pH_lt735")].iloc[0].trans_OR
+_mk_lg_m = l1[(l1.database=="MIMIC_IV")&(l1.spec=="Primary_AnyInICUPos")&(l1.from_state=="CAM_Neg")&(l1.to_state=="POS")&(l1.exposure=="LagDay_Acidemia_pH_lt735")].iloc[0]
+_mk_lg_e = l1[(l1.database=="eICU_CRD")&(l1.spec=="Primary_AnyInICUPos")&(l1.from_state=="CAM_Neg")&(l1.to_state=="POS")&(l1.exposure=="LagDay_Acidemia_pH_lt735")].iloc[0]
+_iiw_m = l3[(l3.database=="MIMIC_IV")&(l3.model_block=="Joint_4Axis_IIW")&(l3.exposure=="Joint_Acidemia_pH_lt735")].iloc[0].IIW_OR
+_iiw_e = l3[(l3.database=="eICU_CRD")&(l3.model_block=="Joint_4Axis_IIW")&(l3.exposure=="Joint_Acidemia_pH_lt735")].iloc[0].IIW_OR
+_hcl_m = m2[(m2.database=="MIMIC_IV")&(m2.model_block=="Single_Axis")&(m2.variable=="hypercl_lowsid")].iloc[0].aOR
+_hcl_e = m2[(m2.database=="eICU_CRD")&(m2.model_block=="Single_Axis")&(m2.variable=="hypercl_lowsid")].iloc[0].aOR
+_e2_0 = m3c[(m3c.database=="MIMIC_IV")&(m3c.model_step=="0_Clinical_Plus_E2")].iloc[0].E2_aOR
+_e2_3 = m3c[(m3c.database=="MIMIC_IV")&(m3c.model_step=="3_Clinical_Plus_AllConstituents_With_pH_Plus_E2")].iloc[0]
+_r_m1_all = m4c[(m4c.eval_subset=="1_All_Retested_eICU")&(m4c.model=="M1_Clin_Plus_Routine_pHLacBUN")].iloc[0]
+_r_m2_all = m4c[(m4c.eval_subset=="1_All_Retested_eICU")&(m4c.model=="M2_Clin_Plus_StewartValues_NoMiss")].iloc[0]
+
 va_story_card(
     1.8, "1. ACIDEMIA PRECEDES DELIRIUM", "Core Signal", C_E, "#fdf3ef",
-    "+6.0 pp (MIMIC)  ·  +6.5 pp (eICU)",
-    "Unadjusted 7-day CIF: 17.9 vs 11.8% · 19.4 vs 12.9%",
+    f"+{rhu(_cif_m1-_cif_m0,1)} pp (MIMIC)  ·  +{rhu(_cif_e1-_cif_e0,1)} pp (eICU)",
+    f"Unadjusted 7-day CIF: {rhu(_cif_m1,1)} vs {rhu(_cif_m0,1)}% · {rhu(_cif_e1,1)} vs {rhu(_cif_e0,1)}%",
     [
-        ("Prior-day (d−1) pH < 7.35:", "OR 1.49 / 1.50 (+2.2 to +2.7 pp/day)"),
-        ("Consistent Longitudinal Signal:", "IPOW 1.32/1.81 · Markov 1.28/1.57 · 4-axis IIW 1.64/1.59"),
+        ("Prior-day (d−1) pH < 7.35:", f"OR {rhu(_mk_lg_m.trans_OR,2)} / {rhu(_mk_lg_e.trans_OR,2)} (+{rhu(_mk_lg_m.std_prob_diff_pp,1)} to +{rhu(_mk_lg_e.std_prob_diff_pp,1)} pp/day)"),
+        ("Consistent Longitudinal Signal:", f"IPOW {rhu(_ipow_m,2)}/{rhu(_ipow_e,2)} · Markov {rhu(_mk_d1_m,2)}/{rhu(_mk_d1_e,2)} · 4-axis IIW {rhu(_iiw_m,2)}/{rhu(_iiw_e,2)}"),
     ],
 )
 
+_s3_m = g36_st[(g36_st.database=="MIMIC_IV")&(g36_st.exposure=="acidemia_ph735")&(g36_st.stress_spec=="S3_JOINT_FullBias_IPOW")].iloc[0].aOR if len(g36_st) else _ipow_m
+_s3_e = g36_st[(g36_st.database=="eICU_CRD")&(g36_st.exposure=="acidemia_ph735")&(g36_st.stress_spec=="S3_JOINT_FullBias_IPOW")].iloc[0].aOR if len(g36_st) else _ipow_e
+_s3_hcl_m = g36_st[(g36_st.database=="MIMIC_IV")&(g36_st.exposure=="hypercl_lowsid")&(g36_st.stress_spec=="S3_JOINT_FullBias_IPOW")].iloc[0].aOR if len(g36_st) else _hcl_m
+_s3_hcl_e = g36_st[(g36_st.database=="eICU_CRD")&(g36_st.exposure=="hypercl_lowsid")&(g36_st.stress_spec=="S3_JOINT_FullBias_IPOW")].iloc[0].aOR if len(g36_st) else _hcl_e
+
 va_story_card(
-    34.6, "2. PHYSICOCHEMICAL SPECIFICITY", "Stewart Axes", C_M, "#eff6f8",
-    ("aOR 1.29 / 1.36", "1.04 / 1.02"),
-    "Hypertonicity (>290 vs 275–290)  ·  HyperCl low-SID",
+    34.6, "2. JOINT BIAS & SPECIFICITY", "Pre-t0 + Severity", C_M, "#eff6f8",
+    (f"aOR {rhu(_s3_m,2)} / {rhu(_s3_e,2)}", f"{rhu(_s3_hcl_m,2)} / {rhu(_s3_hcl_e,2)}"),
+    "Joint-Stress Acidemia  ·  Null HyperCl Low-SID",
     [
-        ("Hyperchloremic Low-SID Acidosis:", "No clear positive signal (aOR 1.04 / 1.02)"),
-        ("Adding pH & Labs Attenuated E2:", "Composite E2 aOR 1.88 → 0.93 (2Δℓ = 0.17)"),
+        ("9/9 Chronic NCOs Null:", "Acidemia null across NCOs; tonicity attenuated in eICU"),
+        ("Adding pH & Labs Attenuated E2:", f"Composite E2 aOR {rhu(_e2_0,2)} → {rhu(_e2_3.E2_aOR,2)} (2Δℓ = {rhu(_e2_3.two_dLL_vs_NoE2,2)})"),
     ],
 )
 
+_l5_all = g36_loho[(g36_loho.eval_subset=="All_39H_eICU_5350")&(g36_loho.model=="L5_APACHE_FullClin_Plus_Rout3")].iloc[0] if len(g36_loho) else None
+_l6_all = g36_loho[(g36_loho.eval_subset=="All_39H_eICU_5350")&(g36_loho.model=="L6_APACHE_FullClin_Plus_7Chem")].iloc[0] if len(g36_loho) else None
+
 va_story_card(
-    67.4, "3. FROZEN EXTERNAL PREDICTION", "39 Hospitals", C_M1, "#eef7f3",
-    "ΔAUROC +0.013  ·  Slope 0.77",
-    "Routine M1 vs Clinical M0 (Brier −0.0012; M2 slope 0.69)",
+    67.4, "3. PARSIMONY & CALIBRATION", "39 Hospitals", C_M1, "#eef7f3",
+    f"M1 Slope {rhu(_r_m1_all.eICU_Slope,2)}  ·  M2 {rhu(_r_m2_all.eICU_Slope,2)}",
+    f"Frozen M1/M2 slopes · eICU LOHO+APACHE: {rhu(_l5_all.LOHO_Pooled_AUROC,3)} vs {rhu(_l6_all.LOHO_Pooled_AUROC,3)}" if _l5_all is not None else f"Routine M1 vs Clinical M0 (M2 slope {rhu(_r_m2_all.eICU_Slope,2)})",
     [
-        ("Complex Stewart (M2) vs Routine (M1):", "ΔAUROC crossed zero (+0.011 [−0.001..+0.026])"),
-        ("Wide 17-Hospital Spread:", "Evaluate local recalibration prospectively"),
+        ("Parsimony Over 7-Analyte Panel:", "Routine pH+Lac+BUN matches/beats 7-analyte & SIG_full"),
+        ("Local Site Recalibration Needed:", "Both M1 & M2 overpredict frozen; 17H local intercept fixes"),
     ],
 )
 
@@ -884,50 +973,47 @@ va1_handles = [
 ax_va1.legend(handles=va1_handles, frameon=False, loc="upper left",
               bbox_to_anchor=(0.0, 0.89), fontsize=6.3, handlelength=1.6, labelspacing=0.25)
 
-# --- Mini-Plot 2 (Card 2): Exploratory Effective Tonicity Spline ---
+# --- Mini-Plot 2 (Card 2): Continuous Blood-Gas pH Dose-Response Spline (Core Monotonic Signal) ---
 ax_va2 = fig.add_axes([0.390, 0.258, 0.244, 0.268])
-style_mini_ax(ax_va2, "Exploratory tonicity spline & >290 band")
-ax_va2.axvspan(275, 290, color=C_OK, alpha=0.80, zorder=0)
-ax_va2.axvspan(290, 300.5, color=C_WARN, alpha=0.68, zorder=0)
-ax_va2.axvline(275, color=C_M1, ls=":", lw=0.85, zorder=1)
-ax_va2.axvline(290, color=C_E, ls="--", lw=1.0, zorder=1)
-ax_va2.text(282.5, 22.0, "Ref\n275–290", ha="center", va="top",
-            fontsize=6.6, fontweight="bold", color=C_M1)
-ax_va2.text(295.2, 22.0, ">290\nhypertonic", ha="center", va="top",
-            fontsize=6.6, fontweight="bold", color=C_E)
+style_mini_ax(ax_va2, "Day-1 blood-gas pH dose–response")
+ax_va2.axvspan(7.25, 7.35, color=C_WARN, alpha=0.68, zorder=0)
+ax_va2.axvline(7.35, color=C_E, ls="--", lw=1.0, zorder=1)
+ax_va2.text(7.345, 7.0, "Acidemia\n< 7.35", ha="right", va="bottom",
+            fontsize=6.5, fontweight="bold", color=C_E)
 
-for db, col, lbl in [("MIMIC_IV", C_M, "MIMIC-IV"), ("eICU_CRD", C_E, "eICU-CRD")]:
-    sub_s = spl[(spl.database == db) & (spl.variable == "Effective_Tonicity")
-                & (spl.x >= 266) & (spl.x <= 300)].sort_values("x")
+for db, col, ls_s, lbl in [("MIMIC_IV", C_M, "-", "MIMIC-IV"), ("eICU_CRD", C_E, "--", "eICU-CRD")]:
+    sub_s = spl[(spl.database == db) & (spl.variable == "BloodGas_pH")
+                & (spl.x >= 7.25) & (spl.x <= 7.49)].sort_values("x")
     ax_va2.fill_between(sub_s.x, sub_s.ci_lo_pct, sub_s.ci_hi_pct,
                         color=col, alpha=0.16, lw=0, zorder=2)
-    ax_va2.plot(sub_s.x, sub_s.prob_pct, color=col, lw=1.9, label=lbl, zorder=3)
+    ax_va2.plot(sub_s.x, sub_s.prob_pct, color=col, ls=ls_s, lw=1.9, label=lbl, zorder=3)
 
-ax_va2.set_xlim(266, 300.5)
-ax_va2.set_ylim(0, 23.2)
-ax_va2.set_xticks([270, 280, 290, 300])
-ax_va2.set_yticks([0, 5, 10, 15, 20])
-ax_va2.set_xlabel("Effective tonicity (mOsm/L)", fontsize=7.4, labelpad=2.5)
+ax_va2.set_xlim(7.25, 7.49)
+ax_va2.set_ylim(0, 38.5)
+ax_va2.set_xticks([7.25, 7.30, 7.35, 7.40, 7.45])
+ax_va2.set_yticks([0, 10, 20, 30])
+ax_va2.set_xlabel("Day-1 blood-gas pH", fontsize=7.4, labelpad=2.5)
 ax_va2.set_ylabel("Adj. 7-day risk (%)", fontsize=7.4, labelpad=2.5)
-ax_va2.legend(frameon=False, loc="lower left", fontsize=6.6, handlelength=1.6, labelspacing=0.25)
+ax_va2.legend(frameon=False, loc="upper right", fontsize=6.6, handlelength=1.6, labelspacing=0.25)
 
-# --- Mini-Plot 3 (Card 3): Pooled External Calibration Deciles (5,106 eICU; Colorblind/Grayscale Distinct) ---
+# --- Mini-Plot 3 (Card 3): Pooled External Calibration Deciles (Dual M1 + M2 Top-Decile Disclosure) ---
 ax_va3 = fig.add_axes([0.718, 0.258, 0.244, 0.268])
-style_mini_ax(ax_va3, "Pooled eICU calibration (n = 5,106)")
+style_mini_ax(ax_va3, f"Pooled eICU calibration (n = {N_E_RET:,})")
 ax_va3.plot([0, 45], [0, 45], color="#778896", ls="--", lw=0.95, label="Ideal", zorder=1)
 for mod_k, col, mk, ls_m, lw_m, lbl in [
     ("M0_Clinical_Landmark",              C_REF, "o", ":",  1.35, "Clinical M0"),
     ("M1_Clin_Plus_Routine_pHLacBUN",     C_M1,  "^", "-",  1.80, "Routine M1"),
-    ("M2_Clin_Plus_StewartValues_NoMiss", C_M2,  "s", "--", 1.55, "Stewart M2"),
+    ("M2_Clin_Plus_StewartValues_NoMiss", C_M2,  "s", "--", 1.55, "7-Analyte M2"),
 ]:
     sc = cal[cal.model == mod_k].sort_values("decile")
     ax_va3.plot(sc.pred_mean_pct, sc.obs_mean_pct, marker=mk, color=col, ls=ls_m,
                 lw=lw_m, ms=3.9, markeredgecolor="white", markeredgewidth=0.4, label=lbl, zorder=3)
 
-ax_va3.annotate("M2 top decile:\n43.4% → 25.1%", xy=(43.38, 25.05), xytext=(20.5, 6.2),
-                fontsize=6.8, fontweight="bold", color=C_M2,
-                arrowprops=dict(arrowstyle="->", color=C_M2, lw=1.0, connectionstyle="arc3,rad=0.18"),
-                bbox=dict(boxstyle="round,pad=0.22", fc="#f1f4f9", ec=C_M2, lw=0.75), zorder=4)
+ax_va3.annotate(f"Top decile overprediction:\nM1 {rhu(_m1_top.pred_mean_pct,1)}%→{rhu(_m1_top.obs_mean_pct,1)}% · M2 {rhu(_m2_top.pred_mean_pct,1)}%→{rhu(_m2_top.obs_mean_pct,1)}%",
+                xy=(_m2_top.pred_mean_pct, _m2_top.obs_mean_pct), xytext=(14.5, 4.5),
+                fontsize=6.0, fontweight="bold", color="#22303c",
+                arrowprops=dict(arrowstyle="->", color=C_M2, lw=0.95, connectionstyle="arc3,rad=0.18"),
+                bbox=dict(boxstyle="round,pad=0.22", fc="#f4f7f9", ec="#7a8c99", lw=0.75), zorder=4)
 ax_va3.set_xlim(0, 46.5)
 ax_va3.set_ylim(0, 35.0)
 ax_va3.set_xticks([0, 15, 30, 45])
@@ -938,7 +1024,7 @@ ax_va3.legend(frameon=False, loc="upper left", fontsize=6.4, handlelength=1.6, l
 
 # --- 4. Editorial Footer ---
 ax.text(50.0, 2.7,
-        "Intensive Care Medicine  ·  Prospective testing warranted for early surveillance & local recalibration  ·  Observational risk stratification (not causal fluid-trial evidence)",
+        "43-Hospital Validation  ·  Prospective testing warranted for early surveillance & local recalibration  ·  Observational risk stratification",
         ha="center", va="center", fontsize=8.0, style="italic", color="#546675")
 
 save_both(fig, "Figure_VisualAbstract_v50_ICM")
@@ -958,25 +1044,32 @@ def box_s1(x, y, w, h, txt, fc="#f6f9fa", ec="#2b5c6b", fw="normal", fs=7.7):
 def arr_s1(x1, y1, x2, y2):
     ax.annotate("", xy=(x2, y2), xytext=(x1, y1), arrowprops=dict(arrowstyle="->", color="#444444", lw=1.15))
 
+_m_k3_ret = int(m4c[(m4c.eval_subset == "2_Complete_K3_Panel_Subset") & (m4c.model == "M_K3_Locked")].iloc[0].train_n_frozen)
+_m_k3_inc_ret = N_M_RET - _m_k3_ret
+_e_k3_inc_ret = N_E_RET - _n_e_k3ret
+_n_e_allp = int(m4c[(m4c.eval_subset == "6_Complete_AllPreds_ZeroAnyImp") & (m4c.model == "M0_Clinical_Landmark")].iloc[0].eicu_n)
+_m_mk_n = int(l1[(l1.database=="MIMIC_IV")&(l1.spec=="Primary_AnyInICUPos")&(l1.from_state=="CAM_Neg")&(l1.exposure=="Day1_Acidemia_pH_lt735")].iloc[0].n_transitions_all_states)
+_e_mk_n = int(l1[(l1.database=="eICU_CRD")&(l1.spec=="Primary_AnyInICUPos")&(l1.from_state=="CAM_Neg")&(l1.exposure=="Day1_Acidemia_pH_lt735")].iloc[0].n_transitions_all_states)
+
 ax.text(50, 97.5, "Branching Cohort Flow Across MIMIC-IV v3.1 and eICU-CRD v2.0",
         ha="center", va="top", fontsize=11.0, fontweight="bold")
-box_s1(3,  83, 42, 10, "MIMIC-IV v3.1 (1 hospital, 2008–2022)\n26,930 adult first ICU stays (>24 h, alive at 24 h,\n≥1 RASS≥−3-verified NEG CAM-ICU, 0 POS/conflict)", "#eaf2f5", C_M, "bold")
-box_s1(55, 83, 42, 10, "eICU-CRD v2.0 (42 US hospitals, 2014–2015)\n8,213 adult earliest ICU stays (>24 h, alive at 24 h,\n≥1 RASS≥−3-verified NEG CAM-ICU, 0 POS/conflict)", "#fbf0ec", C_E, "bold")
-arr_s1(24, 83, 24, 74); arr_s1(76, 83, 76, 74)
-box_s1(5,  74.5, 38, 6.5, "Excluded: 4,949 neuro/neurosurgical\nadmissions or hypertonic saline/mannitol", "#f8f8f8", "#888888", fs=7.3)
-box_s1(57, 74.5, 38, 6.5, "Excluded: 1,289 neuro/neurosurgical\nadmissions or hypertonic saline/mannitol", "#f8f8f8", "#888888", fs=7.3)
-arr_s1(24, 74.5, 24, 67); arr_s1(76, 74.5, 76, 67)
-box_s1(5,  58, 38, 9, "MIMIC-IV Eligible Cohort: n = 21,981\n2,423,287 labs extracted (−24 to +168 h)\nDay-1 pH measured: 14,099 (64.1%)", "#dceef2", C_M, "bold")
-box_s1(57, 58, 38, 9, "eICU-CRD Eligible Cohort: n = 6,924 (42 hosp)\n564,497 labs extracted (−24 to +168 h)\nDay-1 pH measured: 2,136 (30.8%)", "#f9e3dc", C_E, "bold")
+box_s1(3,  83, 42, 10, f"MIMIC-IV v3.1 (1 hospital, 2008–2022)\n{N_M_STR:,} adult first ICU stays (>24 h, alive at 24 h,\n≥1 RASS≥−3-verified NEG CAM-ICU in [0,24] h, 0 POS/conflict)", "#eaf2f5", C_M, "bold")
+box_s1(55, 83, 42, 10, f"eICU-CRD v2.0 (42 US hospitals, 2014–2015)\n{N_E_STR:,} unique adult ICU patients (>24 h, alive at 24 h,\n≥1 RASS≥−3-verified NEG CAM-ICU in [0,24] h, 0 POS/conflict)", "#fbf0ec", C_E, "bold")
+arr_s1(24, 82.6, 24, 81.3); arr_s1(76, 82.6, 76, 81.3)
+box_s1(5,  74.5, 38, 6.5, f"Excluded: {N_M_EXCL:,} neuro/neurosurgical\nadmissions or IV hypertonic saline/mannitol", "#f8f8f8", "#888888", fs=7.3)
+box_s1(57, 74.5, 38, 6.5, f"Excluded: {N_E_EXCL:,} neuro/neurosurgical\nadmissions or IV hypertonic saline/mannitol", "#f8f8f8", "#888888", fs=7.3)
+arr_s1(24, 74.1, 24, 67.4); arr_s1(76, 74.1, 76, 67.4)
+box_s1(5,  58, 38, 9, f"MIMIC-IV Eligible Cohort: n = {N_M_ELG:,}\n2,423,379 labs extracted (−24 to +168 h)\nDay-1 pH measured: {N_M_PH_E:,} ({100*N_M_PH_E/N_M_ELG:.1f}%)", "#dceef2", C_M, "bold")
+box_s1(57, 58, 38, 9, f"eICU-CRD Eligible Cohort: n = {N_E_ELG:,} (42 hosp)\n583,105 labs extracted (−24 to +168 h)\nDay-1 pH measured: {N_E_PH_E:,} ({100*N_E_PH_E/N_E_ELG:.1f}%)", "#f9e3dc", C_E, "bold")
 arr_s1(14, 58, 14, 48); arr_s1(24, 58, 24, 31); arr_s1(34, 58, 34, 48)
 arr_s1(66, 58, 66, 48); arr_s1(76, 58, 76, 31); arr_s1(86, 58, 86, 48)
-box_s1(1,  37, 20, 11, "Measured-pH Cohort\nn = 14,099\nRetested: 10,048\nCAM+: 1,874 (18.7%)", "#f3f8fa", C_M, fs=7.2)
-box_s1(26, 37, 21, 11, "Complete 5-Analyte K3\nn = 21,462 (519 incomp.)\nRetested: 15,333\n(+385 restored below)", "#f3f8fa", C_M, fs=7.2)
-box_s1(53, 37, 20, 11, "Measured-pH Cohort\nn = 2,136 (35 hosp)\nRetested: 1,699\nCAM+: 321 (18.9%)", "#fdf6f3", C_E, fs=7.2)
-box_s1(78, 37, 21, 11, "Complete 5-Analyte K3\nn = 5,871 (1,053 incomp.)\nRetested: 4,323\n(+783 restored below)", "#fdf6f3", C_E, fs=7.2)
-box_s1(6,  14, 36, 16, "ALL RETESTED PREDICTION COHORT\nn = 15,718 (2,351 CAM+, 15.0%)\nEach spec fitted ONCE in MIMIC & frozen\nStrict longitudinal (h > 24 to ICU exit):\n39,632 Markov · 17,185–63,750 IIW", "#e4f2ed", C_M1, "bold", fs=7.3)
-box_s1(58, 14, 36, 16, "ALL RETESTED EXTERNAL VALIDATION\nn = 5,106 (563 CAM+, 11.0%, 39 hosp)\nIncl. 783 incomplete-panel stays (17.8% CAM+)\nZero-imputation subsets: n = 664 / 621\nStrict longitudinal: 11,456 Markov · 5,292–25,397 IIW", "#e4f2ed", C_M1, "bold", fs=7.3)
-box_s1(14, 2, 72, 8.5, "Audited European ICU Databases (Excluded): SICdb v1.0.8 (0 populated CAM-ICU rows across all value tables) · HiRID v1.1.1 (0 delirium fields; RASS only)", "#f5f5f5", "#666666", fs=7.5)
+box_s1(1,  37, 20, 11, f"Measured-pH Cohort\nn = {N_M_PH_E:,}\nRetested: {N_M_PH_R:,}\nCAM+: {N_M_PH_EV:,} ({100*N_M_PH_EV/N_M_PH_R:.1f}%)", "#f3f8fa", C_M, fs=7.2)
+box_s1(26, 37, 21, 11, f"Complete 5-Analyte K3\nn = {N_M_K3_E:,} ({N_M_K3_INC:,} incomp.)\nRetested: {_m_k3_ret:,}\n(+{_m_k3_inc_ret:,} restored below)", "#f3f8fa", C_M, fs=7.2)
+box_s1(53, 37, 20, 11, f"Measured-pH Cohort\nn = {N_E_PH_E:,} (35 hosp)\nRetested: {N_E_PH_R:,}\nCAM+: {N_E_PH_EV:,} ({100*N_E_PH_EV/N_E_PH_R:.1f}%)", "#fdf6f3", C_E, fs=7.2)
+box_s1(78, 37, 21, 11, f"Complete 5-Analyte K3\nn = {N_E_K3_E:,} ({N_E_K3_INC:,} incomp.)\nRetested: {_n_e_k3ret:,}\n(+{_e_k3_inc_ret:,} restored below)", "#fdf6f3", C_E, fs=7.2)
+box_s1(6,  14, 36, 16, f"ALL RETESTED PREDICTION COHORT\nn = {N_M_RET:,} ({N_M_EV:,} CAM+, {100*N_M_EV/N_M_RET:.1f}%)\nEach spec fitted ONCE in MIMIC & frozen\nStrict longitudinal (h > 24 to ICU exit):\n{_m_mk_n:,} pH Markov days", "#e4f2ed", C_M1, "bold", fs=7.3)
+box_s1(58, 14, 36, 16, f"ALL RETESTED EXTERNAL VALIDATION\nn = {N_E_RET:,} ({N_E_EV:,} CAM+, {100*N_E_EV/N_E_RET:.1f}%, 39 hosp)\nIncl. {_e_k3_inc_ret:,} incomplete-panel stays\nZero-imputation subsets: n = {_n_e_7c:,} / {_n_e_allp:,}\nStrict longitudinal: {_e_mk_n:,} pH Markov days", "#e4f2ed", C_M1, "bold", fs=7.3)
+box_s1(5, 2, 90, 8.2, "Audited European ICU Databases (Excluded): SICdb v1.0.8 (0 populated CAM-ICU rows across all value tables)\nHiRID v1.1.1 (0 delirium fields; RASS only)", "#f5f5f5", "#666666", fs=7.5)
 save_both(fig, "FigureS1_v41_Cohort_Flow")
 
 # --- ESM Figure S2: Acidemia Markov Robustness & Subgroup Strata ---

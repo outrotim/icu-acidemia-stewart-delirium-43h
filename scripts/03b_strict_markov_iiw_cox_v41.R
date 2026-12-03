@@ -23,7 +23,7 @@ suppressPackageStartupMessages({
   library(parallel)
 })
 
-ROOT    <- file.path(Sys.getenv("PAPER1_ROOT", "."), ""
+ROOT    <- Sys.getenv("PAPER1_ROOT", ".")
 R3_PRIV <- file.path(ROOT, "revision_r3/clinical/private")
 V4_PRIV <- file.path(ROOT, "revision_v4_mechanism/private")
 V4_RES  <- file.path(ROOT, "revision_v4_mechanism/results")
@@ -297,6 +297,7 @@ for (db in c("mimic", "eicu")) {
       n_to_UNASSESSED = raw_cnts["UNASSESSED_ICU"], n_to_DISCH = raw_cnts["DISCHARGED_ALIVE"], n_to_DEAD = raw_cnts["ICU_DEAD"],
       collapsed_states = coll_str, status = ifelse(conv_ok, "OK", "NON_CONV"), note = trimws(gsub("^; ", "", warn_msg)), stringsAsFactors = FALSE
     )
+    if (!conv_ok) return(NULL)
 
     cf <- coef(fm)
     if (is.null(dim(cf))) {
@@ -488,7 +489,7 @@ for (db in c("mimic", "eicu")) {
   # --------------------------------------------------------------------------
   cat("  [L3] Building strictly time-split counting-process intervals (unrounded raw boundary & t_first_uta split)...\n")
   if (db == "mimic") {
-    adm_p <- "/Volumes/Extreme SSD/2T H2/mimic_downloads/mimiciv_v31/hosp/admissions.csv.gz"
+    adm_p <- "<PHYSIONET_DATA_ROOT> H2/mimic_downloads/mimiciv_v31/hosp/admissions.csv.gz"
     adm_df <- read.csv(gzfile(adm_p), stringsAsFactors = FALSE)[, c("hadm_id", "deathtime")]
     dth_raw <- adm_df$deathtime[match(df$hadm_id, adm_df$hadm_id)]
     t_in_ct <- as.POSIXct(df$intime, tz = "UTC")

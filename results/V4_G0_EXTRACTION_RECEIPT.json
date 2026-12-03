@@ -4,10 +4,10 @@
     "SICdb_RASS_3123_cases": 27244,
     "HiRID_v111_CAM_ICU_fields": 0
   },
-  "MIMIC_IV_n_sig_full_and_bedside": 3788,
-  "MIMIC_IV_corr_sig_full_vs_bedside": 0.8254,
-  "MIMIC_IV_corr_sig_full_vs_acag_nonlac": 0.8078,
-  "eICU_CRD_n_sig_full_and_bedside": 580,
-  "eICU_CRD_corr_sig_full_vs_bedside": 0.5895,
-  "eICU_CRD_corr_sig_full_vs_acag_nonlac": 0.5838
+  "MIMIC_IV_n_sig_full_and_bedside": 3789,
+  "MIMIC_IV_corr_sig_full_vs_bedside": 0.8255,
+  "MIMIC_IV_corr_sig_full_vs_acag_nonlac": 0.8079,
+  "eICU_CRD_n_sig_full_and_bedside": 601,
+  "eICU_CRD_corr_sig_full_vs_bedside": 0.6989,
+  "eICU_CRD_corr_sig_full_vs_acag_nonlac": 0.6884
 }

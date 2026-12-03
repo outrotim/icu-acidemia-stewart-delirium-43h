@@ -118,7 +118,7 @@ def process_db(db_key, db_label):
         sc = str(r.strict_cam)
         rh = float(r.rass_h) if pd.notna(r.rass_h) else np.nan
         cam_by_stay[r.stay_id].append((h, sc, str(r.raw_cam), rh))
-        if h >= 24.0 and sc in ("POS", "NEG"):
+        if h > 24.0 and sc in ("POS", "NEG"):
             n_post_valid += 1
             if np.isfinite(rh) and int(rh // 24) != int(h // 24):
                 n_post_cross_day_rass += 1
@@ -180,13 +180,13 @@ def process_db(db_key, db_label):
         evs = sorted(cam_by_stay.get(sid, []), key=lambda x: x[0])
         rs = rass_by_stay.get(sid, [])
 
-        # Day-1 landmark status audit
-        d1_negs = [h for h, sc, _, _ in evs if 0.0 <= h < 24.0 and sc == "NEG"]
+        # Day-1 landmark status audit (unified [0, 24] baseline, (24, 168) follow-up)
+        d1_negs = [h for h, sc, _, _ in evs if 0.0 <= h <= 24.0 and sc == "NEG"]
         last_neg_h = max(d1_negs) if d1_negs else np.nan
         if np.isfinite(last_neg_h):
             h_last_neg_gaps.append(24.0 - last_neg_h)
-        deep_after_neg = any(val <= -4 for h, val in rs if np.isfinite(last_neg_h) and last_neg_h < h < 24.0)
-        uta_after_neg = any(sc == "UTA" for h, sc, _, _ in evs if np.isfinite(last_neg_h) and last_neg_h < h < 24.0)
+        deep_after_neg = any(val <= -4 for h, val in rs if np.isfinite(last_neg_h) and last_neg_h < h <= 24.0)
+        uta_after_neg = any(sc == "UTA" for h, sc, _, _ in evs if np.isfinite(last_neg_h) and last_neg_h < h <= 24.0)
         if deep_after_neg:
             n_deep_after_last_neg_d1 += 1
         if deep_after_neg or uta_after_neg:

@@ -6,7 +6,7 @@ Paper 1 v4 — Mechanistic Stewart Decomposition & Longitudinal Multi-State Pane
 
 Reads ONLY:
   1. Frozen R3 strictly-verified cohorts (`revision_r3/clinical/private/{mimic,eicu}_lm24_r3.csv`)
-  2. Authoritative raw laboratory files via Unified Storage Routing Policy (`/Volumes/Extreme SSD/...`)
+  2. Authoritative raw laboratory files via Unified Storage Routing Policy (`<PHYSIONET_DATA_ROOT>
   3. Locked K=3 classifier parameters (`results/LOCKED_ACIDOSM_CLASSIFIER_PARAMS.json`)
 
 Writes into isolated `revision_v4_mechanism/` (NEVER touches `revision_r3/`):
@@ -31,8 +31,8 @@ V4_PRIV.mkdir(parents=True, exist_ok=True)
 V4_RES.mkdir(parents=True, exist_ok=True)
 
 # Authoritative paths per storage-route resolve (Unified Storage Routing Policy 2026-11-22)
-MIMIC_DIR = Path("/Volumes/Extreme SSD/2T H2/mimic_downloads/mimiciv_v31")
-EICU_DIR = Path("/Volumes/Extreme SSD/2T H2/mimic_downloads/eicu_crd/physionet.org/files/eicu-crd/2.0")
+MIMIC_DIR = Path("<PHYSIONET_DATA_ROOT> H2/mimic_downloads/mimiciv_v31")
+EICU_DIR = Path("<PHYSIONET_DATA_ROOT> H2/mimic_downloads/eicu_crd/physionet.org/files/eicu-crd/2.0")
 
 # Strict physiological plausibility bounds (allowing negative Base Excess!)
 BOUNDS = {
@@ -103,12 +103,13 @@ def in_bounds(k, v):
     return lo <= v <= hi
 
 def stream_rg(gz_path, pattern):
-    p1 = subprocess.Popen(["gzip", "-dc", str(gz_path)], stdout=subprocess.PIPE)
+    p1 = subprocess.Popen(["igzip", "-dc", str(gz_path)], stdout=subprocess.PIPE)
     p2 = subprocess.Popen(["rg", pattern], stdin=p1.stdout, stdout=subprocess.PIPE, text=True, errors="replace")
     p1.stdout.close()
     for line in p2.stdout:
         yield line
     p2.wait()
+    p1.wait()
 
 locked = json.loads(LOCKED_JSON.read_text())
 c_old = np.array(locked["scaler_center"]); s_old = np.array(locked["scaler_scale"])
@@ -207,13 +208,13 @@ def process_database(db_name, df_r3, lab_dict):
         ld = lab_dict.get(sid, {})
         t_anc = float(r.lm24_t_panel) if pd.notna(r.lm24_t_panel) else None
 
-        # Core R3 lm24 values (exact continuity with R3!)
-        na = float(r.lm24_na) if pd.notna(r.lm24_na) else None
-        cl = float(r.lm24_cl) if pd.notna(r.lm24_cl) else None
-        bicarb = float(r.lm24_bicarb) if pd.notna(r.lm24_bicarb) else None
+        # Core R3 lm24 values (defensively verified against physiological bounds)
+        na = float(r.lm24_na) if (pd.notna(r.lm24_na) and in_bounds("na", float(r.lm24_na))) else None
+        cl = float(r.lm24_cl) if (pd.notna(r.lm24_cl) and in_bounds("cl", float(r.lm24_cl))) else None
+        bicarb = float(r.lm24_bicarb) if (pd.notna(r.lm24_bicarb) and in_bounds("bicarb", float(r.lm24_bicarb))) else None
         ag_calc = float(r.lm24_ag_calc) if pd.notna(r.lm24_ag_calc) else None
-        glu = float(r.lm24_glu) if pd.notna(r.lm24_glu) else None
-        bun = float(r.lm24_bun) if pd.notna(r.lm24_bun) else None
+        glu = float(r.lm24_glu) if (pd.notna(r.lm24_glu) and in_bounds("glu", float(r.lm24_glu))) else None
+        bun = float(r.lm24_bun) if (pd.notna(r.lm24_bun) and in_bounds("bun", float(r.lm24_bun))) else None
         osm_calc = float(r.lm24_osm_calc) if pd.notna(r.lm24_osm_calc) else None
 
         # Extract Stewart analytes anchored to Day 1 [0, 24h) (Alb/Ca/Mg/PO4 allow [-24, 24h) given slow kinetics; track strict 0-24h too)
@@ -229,6 +230,7 @@ def process_database(db_name, df_r3, lab_dict):
         alb_any, _ = latest_in_win(ld.get("alb", []), -24.0, 24.0)
 
         ph_last, ph_t = latest_in_win(ld.get("ph", []), 0.0, 24.0)
+        ph_last_avail24, _ = latest_in_win(ld.get("ph_avail24", []), 0.0, 24.0)
         ph_all24 = [v for t, v in ld.get("ph", []) if 0.0 <= t < 24.0]
         ph_min = min(ph_all24) if ph_all24 else None
         pco2_last = nearest_in_win(ld.get("pco2", []), ph_t, 0.5, 0.0, 24.0) if ph_t is not None else None
@@ -251,7 +253,7 @@ def process_database(db_name, df_r3, lab_dict):
             "stay_id": sid,
             "k_24h": k_val, "lac_last_24h": lac_last, "lac_peak_24h": lac_peak, "lac_any_m24_24h": lac_24_or_pre,
             "alb_24h_only": alb_24, "alb_m24_24h": alb_any,
-            "ph_last_24h": ph_last, "ph_min_24h": ph_min, "pco2_last_24h": pco2_last, "be_last_24h": be_last,
+            "ph_last_24h": ph_last, "ph_last_24h_avail24": ph_last_avail24, "ph_min_24h": ph_min, "pco2_last_24h": pco2_last, "be_last_24h": be_last,
             "ca_ion_m24_24h": ca_ion, "ca_tot_m24_24h": ca_tot, "mg_m24_24h": mg_val, "po4_m24_24h": po4_val,
             "osm_meas_m24_24h": osm_meas, "bhb_m24_24h": bhb_val,
             **stew,
@@ -333,6 +335,17 @@ for row in csv.reader(stream_rg(MIMIC_DIR / "hosp/labevents.csv.gz", m_pat)):
     dt_h = (t - sid_intime[sid]).total_seconds() / 3600.0
     if -24.0 <= dt_h <= 168.0:
         m_labs[sid][k].append((dt_h, v))
+        if k == "ph" and 0.0 <= dt_h < 24.0:
+            st_ok = False
+            if row[7]:
+                try:
+                    t_st = datetime.fromisoformat(row[7][:19])
+                    st_h = (t_st - sid_intime[sid]).total_seconds() / 3600.0
+                    st_ok = (st_h <= 24.0)
+                except Exception:
+                    st_ok = False
+            if st_ok:
+                m_labs[sid]["ph_avail24"].append((dt_h, v))
         n_m_rows += 1
 
 print(f"  MIMIC-IV extracted {n_m_rows:,} lab measurements across {len(m_labs):,} / {len(m_r3):,} stays.", flush=True)
@@ -368,6 +381,10 @@ with gzip.open(EICU_DIR / "lab.csv.gz", "rt", errors="replace") as f:
             continue
         if not in_bounds(k, v): continue
         e_labs[sid][k].append((dt_h, v))
+        if k == "ph" and 0.0 <= dt_h < 24.0:
+            rev_off = safe_float(r.get("labresultrevisedoffset"))
+            if rev_off is not None and rev_off <= 1440.0:
+                e_labs[sid]["ph_avail24"].append((dt_h, v))
         n_e_rows += 1
 
 # Deterministic hospital-verified unit harmonization for eICU ionized calcium (ca_ion) BEFORE bounds [0.4, 2.5] mmol/L:

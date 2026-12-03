@@ -1,0 +1,35 @@
+variable,Target_AllEligible,Measured_pH_JointIPW,SMD_After_JointIPW,category
+age,65.20 ± 16.20,65.20 ± 16.05,0.0,in_model
+female,41.6%,41.6%,0.0,in_model
+is_surg,61.8%,61.8%,0.0,in_model
+is_cardiac_surg,29.3%,29.3%,0.0,in_model
+vent_24h,36.3%,36.3%,0.0,in_model
+vaso_24h,16.0%,16.0%,0.0,in_model
+propofol_24h,32.1%,32.1%,0.0,in_model
+benzo_24h,10.6%,10.6%,0.0,in_model
+dex_24h,5.2%,5.2%,0.0,in_model
+opioid_24h,45.6%,45.6%,0.0,in_model
+rass_min_24h,-1.55 ± 1.95,-1.55 ± 1.94,0.0,in_model
+n_cam_early,2.32 ± 1.17,2.32 ± 1.17,0.0,in_model
+comorb_dm,30.4%,30.4%,0.0,in_model
+comorb_ckd,19.6%,19.6%,0.0,in_model
+comorb_hf,26.9%,26.9%,0.0,in_model
+comorb_liver,8.9%,8.9%,0.0,in_model
+comorb_dementia,2.2%,2.2%,0.0,in_model
+comorb_alcohol,7.9%,7.9%,0.0,in_model
+log_cr_base,0.77 ± 0.37,0.76 ± 0.36,0.0115,in_model
+base_hgb,11.14 ± 2.30,11.14 ± 2.30,0.0014,in_model
+log_wbc_base,2.45 ± 0.51,2.45 ± 0.50,0.0005,in_model
+sofa_nonbg_24h,5.11 ± 3.22,5.10 ± 3.19,0.001,UNMODELED_NONBG_SOFA_TOTAL
+sofa_nonbg_noncns_24h,3.53 ± 2.30,3.53 ± 2.25,0.0,DAY1_NONBG_SEVERITY
+gcs_min,10.77 ± 5.13,10.77 ± 5.15,0.0,DAY1_NONBG_SEVERITY
+map_val,60.19 ± 11.50,60.19 ± 11.49,0.0,DAY1_NONBG_SEVERITY
+hr_val,102.97 ± 20.58,102.97 ± 20.58,0.0,DAY1_NONBG_SEVERITY
+rr_val,28.46 ± 6.46,28.46 ± 6.46,0.0,DAY1_NONBG_SEVERITY
+temp_val,37.30 ± 0.59,37.30 ± 0.59,0.0006,DAY1_NONBG_SEVERITY
+plt_val,192.33 ± 98.64,192.32 ± 100.68,0.0001,DAY1_NONBG_SEVERITY
+bili_val,1.77 ± 4.12,1.69 ± 3.93,0.0215,DAY1_NONBG_SEVERITY
+uo_24h,1871.78 ± 1182.80,1870.76 ± 1210.24,0.0009,DAY1_NONBG_SEVERITY
+lm24_bun,23.86 ± 19.57,23.84 ± 19.67,0.001,NONBG_CHEMISTRY
+lm24_osm_eff,282.41 ± 8.69,282.41 ± 8.72,0.0,NONBG_CHEMISTRY
+lm24_cl,103.46 ± 5.41,103.46 ± 5.49,0.0003,NONBG_CHEMISTRY

@@ -7,7 +7,7 @@ Paper 1 v4.1 — Pillar C (Closing Codex P0-1, P0-3, P0-4, P1-2, P1-4, P1-6, P1-
   3. U-shaped / nonlinear spline & clinical-band check for Effective Tonicity & Calculated Osmolality
   4. Strict [0, 24h)-only lab sensitivity (no pre-ICU fallback) + Landmark-only covariate IPOW sensitivity
   5. SIG_full vs SIG_bedside Bland-Altman / threshold agreement & IPOW weight diagnostics
-  6. Frozen MIMIC-to-eICU External Prediction on ALL 5,106 eICU retested stays (42 hospitals),
+  6. Frozen MIMIC-to-eICU External Prediction on ALL eICU retested stays (39 hospitals),
      comparing Clinical vs Routine (pH+Lac+BUN) vs Stewart Values (no miss) vs Ordering Miss vs Locked K3,
      with 500 hospital-cluster bootstraps, per-column imputation audit, frozen coefficients, & calibration deciles.
 
@@ -76,7 +76,7 @@ def load_merged(db):
     r3["stay_id"] = r3["stay_id"].astype(str)
     st = pd.read_csv(V4_PRIV / f"{db}_stewart_day1_v4.csv")
     st["stay_id"] = st["stay_id"].astype(str)
-    df = r3.merge(st, on="stay_id", how="left")
+    df = r3.merge(st, on="stay_id", how="left", validate="one_to_one")
     df["endo_base"] = score_locked_k3(df, "base")
     df["endo_lm24"] = score_locked_k3(df, "lm24")
     df["is_e2"] = np.where(df["endo_lm24"].isin([0, 2]), (df["endo_lm24"] == 2).astype(float), np.nan)
@@ -338,11 +338,11 @@ print(pd.DataFrame(m2b_rows)[["database", "analysis_block", "contrast", "n", "aO
 
 # ==============================================================================
 # 4. P0-4 & P1-6 & P1-7: FROZEN MIMIC-TO-eICU EXTERNAL PREDICTION
-#    ON ALL 5,106 eICU RETESTED STAYS + DIRECT PAIRWISE COMPARISONS
+#    ON ALL eICU RETESTED STAYS + DIRECT PAIRWISE COMPARISONS
 # ==============================================================================
-print("\n=== [4] P0-4 Frozen MIMIC-to-eICU External Prediction (ALL 5,106 eICU Retested) ===", flush=True)
 m_all = m_df[m_df["post24_valid_cam"] == 1].copy().reset_index(drop=True)
 e_all = e_df[e_df["post24_valid_cam"] == 1].copy().reset_index(drop=True)
+print(f"\n=== [4] P0-4 Frozen MIMIC-to-eICU External Prediction (ALL {len(e_all):,} eICU Retested) ===", flush=True)
 
 ROUT_VALS    = ["ph_last_24h", "log_lac_any", "log_bun_24h"]
 STEWART_VALS = ["ph_last_24h", "log_lac_any", "log_bun_24h", "acag", "alb_m24_24h", "sid_elec", "lm24_osm_eff"]
@@ -363,11 +363,11 @@ for dd in (m_all, e_all):
     dd["obs_7chem"]  = dd[STEWART_VALS].notna().all(axis=1)
     dd["obs_allpred"]= dd[IMP_ALL].notna().all(axis=1)
 
-# Audit per-column imputation rate in eICU (ALL 5,106)
+# Audit per-column imputation rate in eICU (ALL retested stays)
 imp_audit = {c: round(100.0 * e_all[c].isna().mean(), 2) for c in IMP_ALL}
-print("eICU (n=5,106) per-column imputation %:", imp_audit, flush=True)
+print(f"eICU (n={len(e_all):,}) per-column imputation %:", imp_audit, flush=True)
 
-# SINGLE FROZEN MIMIC-IV MEDIANS (computed ONCE on ALL 15,718 MIMIC retested stays!)
+# SINGLE FROZEN MIMIC-IV MEDIANS (computed ONCE on ALL MIMIC retested stays!)
 frozen_meds = {c: float(m_all[c].median()) for c in IMP_ALL}
 for dd in (m_all, e_all):
     for c in IMP_ALL:
@@ -406,10 +406,10 @@ for mnm, cols in SPECS:
         coeff_rows.append({
             "model": mnm, "term": term_nm, "frozen_coef": round(float(coef_v), 6),
             "frozen_mimic_median": round(frozen_meds[base_col], 4) if base_col in frozen_meds else np.nan,
-            "eicu_all5106_imputed_pct": imp_audit.get(base_col, 0.0),
+            f"eicu_all{len(e_all)}_imputed_pct": imp_audit.get(base_col, 0.0),
         })
 
-# Also fit Locked K3 model on K3-evaluable MIMIC subset (n=15,333) for exact head-to-head on n=4,323!
+# Also fit Locked K3 model on K3-evaluable MIMIC subset (dynamic train_n=len(m_k3)) for exact head-to-head comparison!
 m_k3 = m_all[m_all["obs_k3"]].copy()
 fit_k3 = sm.Logit(m_k3["evaluable_delirium"].astype(int).values,
                   sm.add_constant(m_k3[LM_IMP + ["e1_d", "e2_d"]].astype(float))).fit(disp=False)
@@ -418,9 +418,9 @@ pm_k3_sub = fit_k3.predict(sm.add_constant(m_k3[LM_IMP + ["e1_d", "e2_d"]].astyp
 for term_nm, coef_v in fit_k3.params.items():
     base_col = term_nm.replace("_imp", "")
     coeff_rows.append({
-        "model": "M_K3_Locked (train_n=15333)", "term": term_nm, "frozen_coef": round(float(coef_v), 6),
+        "model": f"M_K3_Locked (train_n={len(m_k3)})", "term": term_nm, "frozen_coef": round(float(coef_v), 6),
         "frozen_mimic_median": round(frozen_meds[base_col], 4) if base_col in frozen_meds else np.nan,
-        "eicu_all5106_imputed_pct": imp_audit.get(base_col, 0.0),
+        f"eicu_all{len(e_all)}_imputed_pct": imp_audit.get(base_col, 0.0),
     })
 
 pd.DataFrame(coeff_rows).to_csv(V4_RES / "V41_M4d_FROZEN_MODEL_COEFFS.csv", index=False)
@@ -609,5 +609,71 @@ pd.DataFrame(hosp_cal_rows).to_csv(V4_RES / "V41_M4f_HOSPITAL_CALIBRATION.csv", 
 print("\nHospital-level calibration (hospitals with >=30 stays & >=10 events):")
 print(pd.DataFrame(hosp_cal_rows).to_string(index=False), flush=True)
 
+# ==============================================================================
+# 5. v6.0 CRITICAL-2 ADDITION: MEASURED-SIG_full COMPLETE-CASE PREDICTION CHECK
+#    Directly tests adding true Stewart inputs (SIG_full, pCO2, PO4, Mg, Ca)
+#    on stays where SIG_full_anylac is actually measured!
+# ==============================================================================
+print("\n=== [5] v6.0 Measured-SIG_full Complete-Case External Prediction Sensitivity ===", flush=True)
+sig_extra = ["sig_full_anylac", "pco2_last_24h", "po4_m24_24h", "mg_m24_24h"]
+m_sig = m_all[m_all[sig_extra].notna().all(axis=1)].copy().reset_index(drop=True)
+e_sig = e_all[e_all[sig_extra].notna().all(axis=1)].copy().reset_index(drop=True)
+ym_sig = m_sig["evaluable_delirium"].astype(int).values
+ye_sig = e_sig["evaluable_delirium"].astype(int).values
+sig_specs = [
+    ("M0_Clinical_Landmark", LM_IMP),
+    ("M1_Clin_Plus_Routine_pHLacBUN", LM_IMP + ROUT_IMP),
+    ("M2_Clin_Plus_7AnalytePanel", LM_IMP + STEW_IMP),
+    ("M2_Plus_TrueStewart_SIGfull_PCO2_PO4_Mg", LM_IMP + STEW_IMP + sig_extra),
+]
+pe_sig = {}
+pm_sig = {}
+for mnm, cols in sig_specs:
+    Xm_s = sm.add_constant(m_sig[cols].astype(float))
+    Xe_s = sm.add_constant(e_sig[cols].astype(float), has_constant="add")
+    f_s = sm.Logit(ym_sig, Xm_s).fit(disp=False)
+    pm_sig[mnm] = f_s.predict(Xm_s).values
+    pe_sig[mnm] = f_s.predict(Xe_s).values
+
+uh_sig = np.unique(e_sig["hospitalid"].values)
+hmap_sig = {h: np.where(e_sig["hospitalid"].values == h)[0] for h in uh_sig}
+rng_s = np.random.default_rng(20261130)
+b_sig_d1 = {mnm: [] for mnm, _ in sig_specs}
+b_sig_d2 = {mnm: [] for mnm, _ in sig_specs}
+for _ in range(500):
+    bi = np.concatenate([hmap_sig[h] for h in rng_s.choice(uh_sig, size=len(uh_sig), replace=True)])
+    if ye_sig[bi].sum() < 10 or (len(bi) - ye_sig[bi].sum()) < 10:
+        continue
+    a1_b = roc_auc_score(ye_sig[bi], pe_sig["M1_Clin_Plus_Routine_pHLacBUN"][bi])
+    a2_b = roc_auc_score(ye_sig[bi], pe_sig["M2_Clin_Plus_7AnalytePanel"][bi])
+    for mnm, _ in sig_specs:
+        ab = roc_auc_score(ye_sig[bi], pe_sig[mnm][bi])
+        b_sig_d1[mnm].append(ab - a1_b)
+        b_sig_d2[mnm].append(ab - a2_b)
+
+a1_sig = roc_auc_score(ye_sig, pe_sig["M1_Clin_Plus_Routine_pHLacBUN"])
+a2_sig = roc_auc_score(ye_sig, pe_sig["M2_Clin_Plus_7AnalytePanel"])
+sig_rows = []
+for mnm, _ in sig_specs:
+    ae_s = roc_auc_score(ye_sig, pe_sig[mnm])
+    am_s = roc_auc_score(ym_sig, pm_sig[mnm])
+    br_s = float(brier_score_loss(ye_sig, pe_sig[mnm]))
+    ci_s, sl_s = cal_metrics(ye_sig, pe_sig[mnm])
+    sig_rows.append({
+        "model": mnm, "mimic_n": len(m_sig), "eicu_n": len(e_sig),
+        "eicu_events": int(ye_sig.sum()), "eicu_hospitals": len(uh_sig),
+        "MIMIC_AUROC": round(am_s, 4), "eICU_AUROC": round(ae_s, 4),
+        "dAUC_vs_M1": round(ae_s - a1_sig, 4),
+        "dAUC_vs_M1_lo": round(float(np.percentile(b_sig_d1[mnm], 2.5)), 4),
+        "dAUC_vs_M1_hi": round(float(np.percentile(b_sig_d1[mnm], 97.5)), 4),
+        "dAUC_vs_M2_7Analyte": round(ae_s - a2_sig, 4),
+        "dAUC_vs_M2_lo": round(float(np.percentile(b_sig_d2[mnm], 2.5)), 4),
+        "dAUC_vs_M2_hi": round(float(np.percentile(b_sig_d2[mnm], 97.5)), 4),
+        "eICU_Brier": round(br_s, 5), "eICU_CITL": round(ci_s, 3), "eICU_Slope": round(sl_s, 3),
+    })
+sig_df = pd.DataFrame(sig_rows)
+sig_df.to_csv(V4_RES / "V60_MEASURED_SIG_FULL_PREDICTION.csv", index=False)
+print(sig_df.to_string(index=False), flush=True)
+
 print(pred_df[["eval_subset", "model", "eicu_n", "eICU_AUROC", "dAUC_vs_Clin", "dAUC_vs_Clin_lo", "dAUC_vs_Clin_hi", "dAUC_vs_Routine", "eICU_Slope", "eICU_Brier"]].to_string(index=False), flush=True)
-print("\n=== v4.1 PILLAR C COMPLETED SUCCESSFULLY ===", flush=True)
+print("\n=== v6.0 PILLAR C COMPLETED SUCCESSFULLY ===", flush=True)

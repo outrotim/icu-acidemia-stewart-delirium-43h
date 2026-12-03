@@ -1,27 +1,27 @@
 database,stratum_contrast,n,n_exposed,events,boot_ok,aOR,aOR_lo,aOR_hi,P_boot,rd_pp,rd_lo,rd_hi
-MIMIC_IV,Normolactatemic (Lac < 2.0): E2 vs E0,6061,775,986,150,1.341,1.057,1.71,0.022,3.43,0.63,6.46
-MIMIC_IV,Normolactatemic (Lac < 2.0): Non-Lac ACAG (+4),3138,3138,545,150,1.371,1.212,1.579,7.821e-06,,,
-MIMIC_IV,Normolactatemic (Lac < 2.0): SIG_bedside (+4),3138,3138,545,150,1.412,1.244,1.63,1.677e-06,,,
-MIMIC_IV,Hyperlactatemic (Lac >= 2.0): E2 vs E0,2601,469,521,150,2.388,1.889,3.243,7.888e-09,12.05,8.49,17.0
-MIMIC_IV,Compensated pH >= 7.35: E2 vs E0,5877,624,959,150,1.734,1.421,2.287,2.43e-05,6.71,4.1,10.5
-MIMIC_IV,Compensated pH >= 7.35: ACAG (+4),2928,2928,538,150,1.486,1.326,1.646,8.681e-13,,,
-MIMIC_IV,Decompensated Acidemia pH < 7.35: E2 vs E0,2072,519,505,150,1.631,1.211,2.313,0.003715,7.47,2.68,12.66
-MIMIC_IV,Double-Pure (Lac < 2.0 & pH >= 7.35): E2 vs E0,3750,349,596,150,1.312,0.968,1.812,0.1152,3.04,-0.32,7.07
-MIMIC_IV,Double-Pure (Lac < 2.0 & pH >= 7.35): Non-Lac ACAG (+4),1925,1925,324,150,1.41,1.194,1.64,0.0001128,,,
-MIMIC_IV,Triple-Pure (Lac < 2.0 & BUN < 25): Non-Lac ACAG (+4),1860,1860,235,150,1.308,1.085,1.652,0.01145,,,
-MIMIC_IV,Normal Albumin (Alb >= 3.5): Raw AG (+4),2299,2299,288,150,1.443,1.231,1.769,2.157e-05,,,
-MIMIC_IV,Hypoalbuminemia (Alb < 3.0): ACAG (+4),1968,1968,462,150,1.455,1.286,1.659,2.686e-09,,,
-MIMIC_IV,Hypoalbuminemia (Alb < 3.0): Raw AG (+4),1968,1968,462,150,1.415,1.233,1.613,5.413e-08,,,
-eICU_CRD,Normolactatemic (Lac < 2.0): E2 vs E0,1085,190,129,150,1.072,0.3,2.132,0.8787,0.66,-6.56,5.87
-eICU_CRD,Normolactatemic (Lac < 2.0): Non-Lac ACAG (+4),1161,1161,136,150,1.181,0.96,1.541,0.1524,,,
-eICU_CRD,Normolactatemic (Lac < 2.0): SIG_bedside (+4),1161,1161,136,150,1.198,0.954,1.567,0.119,,,
-eICU_CRD,Hyperlactatemic (Lac >= 2.0): E2 vs E0,520,142,82,150,1.486,0.896,3.217,0.2441,4.85,-1.26,14.48
-eICU_CRD,Compensated pH >= 7.35: E2 vs E0,605,93,91,150,1.19,0.401,3.046,0.7225,2.14,-8.14,14.19
-eICU_CRD,Compensated pH >= 7.35: ACAG (+4),635,635,95,150,1.077,0.906,1.535,0.6081,,,
-eICU_CRD,Decompensated Acidemia pH < 7.35: E2 vs E0,317,103,64,150,1.135,0.54,3.857,0.8115,1.67,-7.32,13.58
-eICU_CRD,Double-Pure (Lac < 2.0 & pH >= 7.35): E2 vs E0,289,37,43,131,0.436,0.054,1.11,0.2704,-7.46,-14.3,0.8
-eICU_CRD,Double-Pure (Lac < 2.0 & pH >= 7.35): Non-Lac ACAG (+4),313,313,48,149,1.254,0.927,1.652,0.1878,,,
-eICU_CRD,Triple-Pure (Lac < 2.0 & BUN < 25): Non-Lac ACAG (+4),616,616,68,150,1.151,0.732,1.595,0.4615,,,
-eICU_CRD,Normal Albumin (Alb >= 3.5): Raw AG (+4),859,859,58,150,1.164,0.866,1.569,0.3033,,,
-eICU_CRD,Hypoalbuminemia (Alb < 3.0): ACAG (+4),1502,1502,205,150,1.105,0.923,1.422,0.3849,,,
-eICU_CRD,Hypoalbuminemia (Alb < 3.0): Raw AG (+4),1502,1502,205,150,1.059,0.877,1.395,0.6297,,,
+MIMIC_IV,Normolactatemic (Lac < 2.0): E2 vs E0,6061,775,987,150,1.348,1.066,1.707,0.01892,3.49,0.73,6.57
+MIMIC_IV,Normolactatemic (Lac < 2.0): Non-Lac ACAG (+4),3139,3139,546,150,1.377,1.218,1.594,1.075e-05,,,
+MIMIC_IV,Normolactatemic (Lac < 2.0): SIG_bedside (+4),3139,3139,546,150,1.419,1.248,1.657,2.396e-06,,,
+MIMIC_IV,Hyperlactatemic (Lac >= 2.0): E2 vs E0,2600,469,520,150,2.492,1.925,3.272,1.393e-10,12.83,8.58,17.3
+MIMIC_IV,Compensated pH >= 7.35: E2 vs E0,5878,624,960,150,1.758,1.341,2.322,4.118e-05,6.92,3.36,10.78
+MIMIC_IV,Compensated pH >= 7.35: ACAG (+4),2929,2929,539,150,1.497,1.324,1.68,1.302e-10,,,
+MIMIC_IV,Decompensated Acidemia pH < 7.35: E2 vs E0,2070,519,504,150,1.699,1.212,2.316,0.001456,8.19,2.75,13.21
+MIMIC_IV,Double-Pure (Lac < 2.0 & pH >= 7.35): E2 vs E0,3751,349,597,150,1.317,0.945,1.834,0.1143,3.08,-0.61,7.35
+MIMIC_IV,Double-Pure (Lac < 2.0 & pH >= 7.35): Non-Lac ACAG (+4),1926,1926,325,150,1.419,1.206,1.686,0.0001444,,,
+MIMIC_IV,Triple-Pure (Lac < 2.0 & BUN < 25): Non-Lac ACAG (+4),1861,1861,236,150,1.309,1.044,1.676,0.01719,,,
+MIMIC_IV,Normal Albumin (Alb >= 3.5): Raw AG (+4),2300,2300,288,150,1.473,1.287,1.752,8.855e-06,,,
+MIMIC_IV,Hypoalbuminemia (Alb < 3.0): ACAG (+4),1968,1968,462,150,1.461,1.311,1.678,6.456e-09,,,
+MIMIC_IV,Hypoalbuminemia (Alb < 3.0): Raw AG (+4),1968,1968,462,150,1.422,1.26,1.644,1.743e-07,,,
+eICU_CRD,Normolactatemic (Lac < 2.0): E2 vs E0,1126,195,130,150,1.151,0.37,1.923,0.7565,1.32,-5.86,6.11
+eICU_CRD,Normolactatemic (Lac < 2.0): Non-Lac ACAG (+4),1218,1218,140,150,1.105,0.842,1.481,0.4555,,,
+eICU_CRD,Normolactatemic (Lac < 2.0): SIG_bedside (+4),1218,1218,140,150,1.115,0.834,1.485,0.4115,,,
+eICU_CRD,Hyperlactatemic (Lac >= 2.0): E2 vs E0,550,149,84,150,1.41,0.871,2.942,0.2594,4.07,-1.4,12.11
+eICU_CRD,Compensated pH >= 7.35: E2 vs E0,631,95,91,150,1.004,0.422,1.908,0.9914,0.05,-6.41,8.25
+eICU_CRD,Compensated pH >= 7.35: ACAG (+4),666,666,97,150,1.198,0.966,1.583,0.1622,,,
+eICU_CRD,Decompensated Acidemia pH < 7.35: E2 vs E0,339,108,68,150,1.352,0.542,5.58,0.6172,4.11,-7.77,15.23
+eICU_CRD,Double-Pure (Lac < 2.0 & pH >= 7.35): E2 vs E0,302,38,43,132,0.487,0.047,1.241,0.4093,-6.44,-13.25,2.12
+eICU_CRD,Double-Pure (Lac < 2.0 & pH >= 7.35): Non-Lac ACAG (+4),327,327,49,149,1.189,0.608,1.679,0.4962,,,
+eICU_CRD,Triple-Pure (Lac < 2.0 & BUN < 25): Non-Lac ACAG (+4),643,643,70,150,1.078,0.646,1.479,0.7304,,,
+eICU_CRD,Normal Albumin (Alb >= 3.5): Raw AG (+4),899,899,62,150,1.071,0.827,1.379,0.5868,,,
+eICU_CRD,Hypoalbuminemia (Alb < 3.0): ACAG (+4),1567,1567,207,150,1.115,0.946,1.441,0.3338,,,
+eICU_CRD,Hypoalbuminemia (Alb < 3.0): Raw AG (+4),1567,1567,207,150,1.053,0.881,1.375,0.6728,,,

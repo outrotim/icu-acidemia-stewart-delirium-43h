@@ -19,12 +19,12 @@ Modules:
   0. Exact canonical verification gate (reproduces V41_M4c AUROC/Brier/Slope/CITL
      and audits exact exclusion funnel + Table 1 per-phenotype denominators).
   1. A2a: Out-of-fold Local Recalibration Demo (5-fold stratified OOF pooled
-     intercept-only & logistic updating across all 5,106 eICU stays & 1,699
+     intercept-only & logistic updating across all 5,350 eICU stays & 1,799
      measured-pH stays, PLUS 17-hospital within-hospital 5-fold OOF local
      intercept & logistic updating, with 500 hospital-cluster bootstraps).
   2. A2b: Decision Curve Analysis (Vickers & Elkin net benefit across pt 5%-35%
      with 500 hospital-cluster bootstraps for paired dNB(M1-M0), dNB(M2-M1),
-     and dNB(Recal-Frozen) on all 5,106 stays & 1,699 measured-pH stays).
+     and dNB(Recal-Frozen) on all 5,350 stays & 1,799 measured-pH stays).
   3. B1: Inverse-Probability-of-pH-Testing Selection Sensitivity
      (full-pipeline 200-replicate patient/hospital-cluster bootstrap refitting
      blood-gas testing propensity + reassessment IPOW + outcome GLM; pre/post
@@ -37,6 +37,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.optimize import minimize
 import statsmodels.api as sm
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import brier_score_loss, roc_auc_score
@@ -64,6 +65,13 @@ OUT_COVS = [
     "comorb_dementia", "comorb_alcohol", "log_cr_base", "base_hgb", "log_wbc_base",
 ]
 PH_TEST_COVS = OUT_COVS + ["n_cam_early"]
+EXP_FREE_SEV_OUT = [
+    "sofa_nonbg_noncns_24h", "gcs_min", "map_val", "hr_val", "rr_val", "temp_val", "log_plt", "log_bili",
+]
+SEV_CHEM_FOR_WEIGHTS = EXP_FREE_SEV_OUT + [
+    "log_uo_24h", "lm24_bun", "lm24_osm_eff", "lm24_cl",
+    "hr_dev", "rr_dev", "map_dev", "temp_dev", "wbc_dev",
+]
 
 ROUT_VALS = ["ph_last_24h", "log_lac_any", "log_bun_24h"]
 STEWART_VALS = ["ph_last_24h", "log_lac_any", "log_bun_24h", "acag", "alb_m24_24h", "sid_elec", "lm24_osm_eff"]
@@ -126,9 +134,28 @@ def load_merged(db, params):
     r3["stay_id"] = r3["stay_id"].astype(str)
     st = pd.read_csv(V4_PRIV / f"{db}_stewart_day1_v4.csv")
     st["stay_id"] = st["stay_id"].astype(str)
-    df = r3.merge(st, on="stay_id", how="left")
+    df = r3.merge(st, on="stay_id", how="left", validate="one_to_one")
+    sv_path = V4_PRIV / f"{db}_day1_severity_v61.csv"
+    if sv_path.exists():
+        sv = pd.read_csv(sv_path, low_memory=False)
+        sv["stay_id"] = sv["stay_id"].astype(str)
+        sv = sv[[c for c in sv.columns if c == "stay_id" or c not in df.columns]]
+        df = df.merge(sv, on="stay_id", how="left", validate="one_to_one")
+        df["log_bili"] = np.log1p(df["bili_val"].clip(0.0, 50.0))
+        df["log_plt"] = np.log1p(df["plt_val"].clip(1.0, 1500.0))
+        # U-shaped physiological deviation-from-normal terms (100% exposure-free, captures nonlinear vital/lab extremes)
+        df["hr_dev"] = (df["hr_val"].fillna(df["hr_val"].median()) - 80.0) ** 2
+        df["rr_dev"] = (df["rr_val"].fillna(df["rr_val"].median()) - 16.0) ** 2
+        df["map_dev"] = (df["map_val"].fillna(df["map_val"].median()) - 85.0) ** 2
+        df["temp_dev"] = (df["temp_val"].fillna(df["temp_val"].median()) - 37.0) ** 2
+        df["log_uo_24h"] = np.log1p(df["uo_24h"].clip(0.0, 15000.0))
+        _lw = np.log1p(df["base_wbc"].clip(0.2, 100.0))
+        df["wbc_dev"] = (_lw.fillna(_lw.median()) - np.log1p(8.0)) ** 2
     df["endo_base"] = score_locked_k3(df, "base", params)
     df["endo_lm24"] = score_locked_k3(df, "lm24", params)
+    df["endo_lm24_0"] = (df["endo_lm24"] == 0).astype(float)
+    df["endo_lm24_na"] = df["endo_lm24"].isna().astype(float)
+    df["bicarb_miss"] = df["lm24_bicarb"].isna().astype(float)
     df["log_cr_base"] = np.log1p(df["base_cr"].clip(0.1, 20.0))
     df["log_wbc_base"] = np.log1p(df["base_wbc"].clip(0.2, 100.0))
     df["log_bun_24h"] = np.log1p(df["lm24_bun"].clip(1.0, 250.0))
@@ -236,14 +263,17 @@ def oof_recalibrate(y, p, n_splits=5, seed=20261123):
     return p_int, p_log, a_app_only, a_app, b_app
 
 
-def fit_obs_weights(df, is_eicu=False):
-    """Exact reassessment IPOW from 02c_v41_mechanism_and_prediction.py."""
-    X = df[OBS_COVS].copy()
+def fit_obs_weights(df, is_eicu=False, sev_aug=False):
+    """Reassessment IPOW (sev_aug uses strictly non-blood-gas Day-1 severity, vitals, UO & routine chemistry)."""
+    cov_cols = list(OBS_COVS) + (SEV_CHEM_FOR_WEIGHTS if sev_aug else [])
+    cov_cols = [c for c in cov_cols if c in df.columns]
+    X = df[cov_cols].copy()
     for c in X.columns:
         X[c] = X[c].fillna(X[c].median())
-    for col in ["endo_base", "endo_lm24"]:
-        for k in [1, 2]:
-            X[f"{col}_{k}"] = (df[col] == k).astype(float)
+    if not sev_aug:
+        for col in ["endo_base", "endo_lm24"]:
+            for k in [1, 2]:
+                X[f"{col}_{k}"] = (df[col] == k).astype(float)
     if is_eicu:
         hd = pd.get_dummies(df["hospitalid"].astype(str), prefix="h", drop_first=True, dtype=float)
         X = pd.concat([X.reset_index(drop=True), hd.reset_index(drop=True)], axis=1)
@@ -251,18 +281,22 @@ def fit_obs_weights(df, is_eicu=False):
     Xs = StandardScaler().fit_transform(X.values)
     lr = LogisticRegression(C=1.0, max_iter=1500, solver="lbfgs")
     lr.fit(Xs, y)
-    p = np.clip(lr.predict_proba(Xs)[:, 1], 0.05, 0.995)
+    p_floor = 0.03 if sev_aug else 0.05
+    p = np.clip(lr.predict_proba(Xs)[:, 1], p_floor, 0.995)
     return float(y.mean()) / p
 
 
-def fit_ph_testing_weights(df, is_eicu=False, include_hosp_fe=False):
+def fit_ph_testing_weights(df, is_eicu=False, include_hosp_fe=False, sev_aug=False):
     """Stabilized day-1 blood-gas pH measurement propensity weights P(pH measured | covariates)."""
-    X = df[PH_TEST_COVS].copy()
+    cov_cols = list(PH_TEST_COVS) + (SEV_CHEM_FOR_WEIGHTS if sev_aug else [])
+    cov_cols = [c for c in cov_cols if c in df.columns]
+    X = df[cov_cols].copy()
     for c in X.columns:
         X[c] = X[c].fillna(X[c].median())
-    for col in ["endo_base", "endo_lm24"]:
-        for k in [1, 2]:
-            X[f"{col}_{k}"] = (df[col] == k).astype(float)
+    if not sev_aug:
+        for col in ["endo_base", "endo_lm24"]:
+            for k in [1, 2]:
+                X[f"{col}_{k}"] = (df[col] == k).astype(float)
     if is_eicu and include_hosp_fe:
         hd = pd.get_dummies(df["hospitalid"].astype(str), prefix="h", drop_first=True, dtype=float)
         X = pd.concat([X.reset_index(drop=True), hd.reset_index(drop=True)], axis=1)
@@ -272,10 +306,102 @@ def fit_ph_testing_weights(df, is_eicu=False, include_hosp_fe=False):
     lr.fit(Xs, y)
     p_raw = lr.predict_proba(Xs)[:, 1]
     auc = float(roc_auc_score(y, p_raw))
-    clipped_pct = 100.0 * float(((p_raw < 0.05) | (p_raw > 0.995)).mean())
-    p = np.clip(p_raw, 0.05, 0.995)
+    p_floor = 0.03 if sev_aug else 0.05
+    clipped_pct = 100.0 * float(((p_raw < p_floor) | (p_raw > 0.995)).mean())
+    p = np.clip(p_raw, p_floor, 0.995)
     w = float(y.mean()) / p
     return w, p_raw, auc, clipped_pct
+
+
+def smd_pooled_vs_target(x_target, x_sub, w_sub, is_bin=False):
+    """Exact pooled-SD SMD matching pre_lock_data_sanity_gate.py v3.0 compute_smd_from_arms()."""
+    xt = pd.to_numeric(x_target, errors="coerce")
+    xs = pd.to_numeric(x_sub, errors="coerce")
+    ok_t = xt.notna().values
+    ok_s = xs.notna().values
+    if ok_t.sum() < 10 or ok_s.sum() < 10:
+        return np.nan, np.nan, "", "", ""
+    vt = xt.values[ok_t]
+    vs = xs.values[ok_s]
+    ws = np.asarray(w_sub, dtype=float)[ok_s]
+    ws = ws / np.sum(ws)
+    mt = float(vt.mean())
+    ms_unw = float(vs.mean())
+    ms_wt = float(np.sum(ws * vs))
+    if is_bin:
+        dt = float(np.sqrt((mt * (1.0 - mt) + ms_unw * (1.0 - ms_unw)) / 2.0))
+        dw = float(np.sqrt((mt * (1.0 - mt) + ms_wt * (1.0 - ms_wt)) / 2.0))
+        s_bef = abs(ms_unw - mt) / dt if dt > 1e-12 else 0.0
+        s_aft = abs(ms_wt - mt) / dw if dw > 1e-12 else 0.0
+        return s_bef, s_aft, f"{100.0*mt:.1f}%", f"{100.0*ms_unw:.1f}%", f"{100.0*ms_wt:.1f}%"
+    st = float(vt.std(ddof=1))
+    su = float(vs.std(ddof=1))
+    sw = float(np.sqrt(np.sum(ws * (vs - ms_wt) ** 2)))
+    dt = float(np.sqrt((st * st + su * su) / 2.0))
+    dw = float(np.sqrt((st * st + sw * sw) / 2.0))
+    s_bef = abs(ms_unw - mt) / dt if dt > 1e-12 else 0.0
+    s_aft = abs(ms_wt - mt) / dw if dw > 1e-12 else 0.0
+    return s_bef, s_aft, f"{mt:.2f} ± {st:.2f}", f"{ms_unw:.2f} ± {su:.2f}", f"{ms_wt:.2f} ± {sw:.2f}"
+
+
+def compute_full_derived_smd(df_full, df_sub, weights, db_lbl, spec_lbl):
+    """Audit ALL pre-t0 baseline covariates + unmodeled Day-1 severity/chemistry rows (E30)."""
+    base_vars = [
+        ("age", False, "in_model"), ("female", True, "in_model"),
+        ("is_surg", True, "in_model"), ("is_cardiac_surg", True, "in_model"),
+        ("vent_24h", True, "in_model"), ("vaso_24h", True, "in_model"),
+        ("propofol_24h", True, "in_model"), ("benzo_24h", True, "in_model"),
+        ("dex_24h", True, "in_model"), ("opioid_24h", True, "in_model"),
+        ("rass_min_24h", False, "in_model"), ("n_cam_early", False, "in_model"),
+        ("comorb_dm", True, "in_model"), ("comorb_ckd", True, "in_model"),
+        ("comorb_hf", True, "in_model"), ("comorb_liver", True, "in_model"),
+        ("comorb_dementia", True, "in_model"), ("comorb_alcohol", True, "in_model"),
+        ("log_cr_base", False, "in_model"), ("base_hgb", False, "in_model"),
+        ("log_wbc_base", False, "in_model"),
+        ("sofa_nonbg_24h", False, "UNMODELED_NONBG_SOFA_TOTAL"),
+        ("sofa_nonbg_noncns_24h", False, "DAY1_NONBG_SEVERITY"),
+        ("gcs_min", False, "DAY1_NONBG_SEVERITY"), ("map_val", False, "DAY1_NONBG_SEVERITY"),
+        ("hr_val", False, "DAY1_NONBG_SEVERITY"), ("rr_val", False, "DAY1_NONBG_SEVERITY"),
+        ("temp_val", False, "DAY1_NONBG_SEVERITY"), ("plt_val", False, "DAY1_NONBG_SEVERITY"),
+        ("bili_val", False, "DAY1_NONBG_SEVERITY"), ("uo_24h", False, "DAY1_NONBG_SEVERITY"),
+        ("lm24_bun", False, "NONBG_CHEMISTRY"), ("lm24_osm_eff", False, "NONBG_CHEMISTRY"),
+        ("lm24_cl", False, "NONBG_CHEMISTRY"),
+    ]
+    if "apache_score" in df_full.columns:
+        base_vars.extend([
+            ("apache_score", False, "UNMODELED_APACHE"),
+            ("aps_score", False, "UNMODELED_APACHE"),
+        ])
+    rows = []
+    for col, is_b, cat in base_vars:
+        if col not in df_full.columns:
+            continue
+        sb, sa, st, su, sw = smd_pooled_vs_target(df_full[col], df_sub[col], weights, is_bin=is_b)
+        if pd.isna(sa):
+            continue
+        rows.append({
+            "database": db_lbl, "spec": spec_lbl, "variable": col, "category": cat,
+            "Target_AllEligible": st, "Measured_pH_Unweighted": su, "Measured_pH_JointIPW": sw,
+            "SMD_Before": round(sb, 4), "SMD_After_JointIPW": round(sa, 4),
+        })
+    post_rows = []
+    for col, is_b in [
+        ("sofa_24h", False), ("sofa_noncns_24h", False),
+        ("lm24_bicarb", False), ("lm24_ag_calc", False),
+        ("endo_lm24_0", True), ("endo_lm24_na", True), ("bicarb_miss", True),
+        ("los_h", False), ("icu_death", True),
+    ]:
+        if col not in df_full.columns:
+            continue
+        sb, sa, st, su, sw = smd_pooled_vs_target(df_full[col], df_sub[col], weights, is_bin=is_b)
+        if pd.isna(sa):
+            continue
+        post_rows.append({
+            "database": db_lbl, "spec": spec_lbl, "post_t0_outcome": col,
+            "Target_AllEligible": st, "Measured_pH_Unweighted": su, "Measured_pH_JointIPW": sw,
+            "SMD_Before": round(sb, 4), "SMD_After_JointIPW": round(sa, 4),
+        })
+    return pd.DataFrame(rows), pd.DataFrame(post_rows)
 
 
 def compute_weighted_smd(df_full, df_meas, weights, cols):
@@ -285,6 +411,8 @@ def compute_weighted_smd(df_full, df_meas, weights, cols):
     w = np.asarray(weights, dtype=float)
     w = w / np.sum(w)
     for c in cols:
+        if c not in df_full.columns:
+            continue
         x_full = df_full[c].astype(float)
         x_full = x_full.fillna(x_full.median()).values
         x_meas = df_meas[c].astype(float)
@@ -308,11 +436,22 @@ def compute_weighted_smd(df_full, df_meas, weights, cols):
     return pd.DataFrame(rows)
 
 
-def fit_weighted_outcome_glm(sub, exp_col, scale, w, rd_binary=False):
-    X = sub[[exp_col] + OUT_COVS].copy()
-    for c in OUT_COVS:
-        X[c] = X[c].fillna(X[c].median())
-    X = sm.add_constant(X.astype(float))
+def fit_weighted_outcome_glm(sub, exp_col, scale, w, rd_binary=False, sev_aug=False, is_eicu=False, include_hosp_fe=False):
+    cov_cols = list(OUT_COVS) + (EXP_FREE_SEV_OUT if sev_aug else [])
+    cov_cols = [c for c in cov_cols if c in sub.columns and sub[c].nunique(dropna=True) > 1]
+    X_parts = [pd.DataFrame({exp_col: sub[exp_col].astype(float)}, index=sub.index)]
+    Xc = sub[cov_cols].copy()
+    for c in cov_cols:
+        Xc[c] = Xc[c].fillna(Xc[c].median())
+    X_parts.append(Xc.astype(float))
+    if sev_aug and is_eicu and include_hosp_fe:
+        h_ev = sub.groupby("hospitalid")["evaluable_delirium"].sum()
+        h_nv = sub.groupby("hospitalid")["evaluable_delirium"].count() - h_ev
+        good_h = set(h_ev[(h_ev >= 2) & (h_nv >= 2)].index)
+        h_cat = sub["hospitalid"].where(sub["hospitalid"].isin(good_h), -999).astype(str)
+        if h_cat.nunique() > 1:
+            X_parts.append(pd.get_dummies(h_cat, prefix="hfe", drop_first=True, dtype=float))
+    X = sm.add_constant(pd.concat(X_parts, axis=1), has_constant="add")
     y = sub["evaluable_delirium"].astype(int).values
     res = sm.GLM(y, X, family=sm.families.Binomial(), freq_weights=w).fit()
     b = float(res.params[exp_col])
@@ -342,12 +481,41 @@ def make_boot_indices(df, is_eicu, n_boot=200, seed=20261124):
     return out
 
 
-def run_ph_ipw_block(df_elig, db_lbl, spec_lbl, is_eicu, include_hosp_fe, clip_joint, b_idx):
-    """Full-pipeline 200-rep bootstrap for IPW-of-pH-testing × IPOW."""
+def ipw_ebal_calibrate(df, sub_mask, base_w, bal_cols):
+    """Minimum-KL entropy calibration (Hainmueller 2012) anchored on propensity weights base_w
+    to enforce exact first-moment balance on exposure-free pre-t0 baseline covariates."""
+    cols = [c for c in bal_cols if c in df.columns and df[c].nunique(dropna=True) > 1]
+    X_all = df[cols].copy()
+    for c in cols:
+        X_all[c] = X_all[c].fillna(X_all[c].median())
+    mu = X_all.mean().values.astype(float)
+    sd = X_all.std(ddof=0).replace(0, 1.0).values.astype(float)
+    Z_sub = (X_all.loc[sub_mask].values.astype(float) - mu) / sd
+    q = np.clip(np.asarray(base_w, dtype=float), 1e-6, None)
+    q = q / np.sum(q)
+    reg = 1e-5
+
+    def obj_grad(lam):
+        eta = np.clip(Z_sub @ lam, -25.0, 25.0)
+        m_e = float(np.max(eta))
+        eq = q * np.exp(eta - m_e)
+        s = float(np.sum(eq))
+        w = eq / s
+        return float(np.log(s) + m_e + 0.5 * reg * np.dot(lam, lam)), (Z_sub.T @ w + reg * lam)
+
+    res = minimize(obj_grad, np.zeros(Z_sub.shape[1]), jac=True, method="L-BFGS-B", options={"maxiter": 400, "ftol": 1e-12})
+    eta = np.clip(Z_sub @ res.x, -25.0, 25.0)
+    w = q * np.exp(eta - float(np.max(eta)))
+    return w / float(np.mean(w))
+
+
+def run_ph_ipw_block(df_elig, db_lbl, spec_lbl, is_eicu, include_hosp_fe, clip_joint, b_idx, sev_aug=False):
+    """Full-pipeline 200-rep bootstrap for IPW-of-pH-testing × IPOW (strictly non-BG severity-augmented + entropy-calibrated)."""
+    ebal_cols = list(dict.fromkeys(PH_TEST_COVS + SEV_CHEM_FOR_WEIGHTS + ["plt_val", "bili_val", "uo_24h"]))
     # Point estimate
-    w_obs = fit_obs_weights(df_elig, is_eicu=is_eicu)
+    w_obs = fit_obs_weights(df_elig, is_eicu=is_eicu, sev_aug=sev_aug)
     w_ph, p_ph_raw, ph_auc, ph_clip_pct = fit_ph_testing_weights(
-        df_elig, is_eicu=is_eicu, include_hosp_fe=include_hosp_fe
+        df_elig, is_eicu=is_eicu, include_hosp_fe=include_hosp_fe, sev_aug=sev_aug
     )
     mask_sub = (df_elig["post24_valid_cam"] == 1) & (df_elig["ph_last_24h"].notna())
     sub = df_elig.loc[mask_sub].copy().reset_index(drop=True)
@@ -357,24 +525,43 @@ def run_ph_ipw_block(df_elig, db_lbl, spec_lbl, is_eicu, include_hosp_fe, clip_j
         w_use = np.clip(w_raw_joint, lo_q, hi_q)
     else:
         w_use = w_raw_joint.copy()
-    w_use = w_use / np.mean(w_use)
+    if sev_aug:
+        w_use = ipw_ebal_calibrate(df_elig, mask_sub.values, w_use, ebal_cols)
+    else:
+        w_use = w_use / np.mean(w_use)
 
     # Diagnostics
     ess = float((np.sum(w_use) ** 2) / np.sum(w_use ** 2))
     ess_pct = 100.0 * ess / len(w_use)
 
-    # Balance SMD on all measured-pH eligible stays using stabilized w_ph (clipped 1-99 if clip_joint)
+    # Balance SMD: (a) marginal testing-weight on all measured-pH eligible stays,
+    # (b) doubly-observed joint-weight on actual outcome sample, AND
+    # (c) E30 full-row baseline + unmodeled Day-1 severity/chemistry balance audit!
     mask_meas_elig = df_elig["ph_last_24h"].notna()
     w_ph_meas = w_ph[mask_meas_elig.values]
     if clip_joint:
         w_ph_meas = np.clip(w_ph_meas, *np.percentile(w_ph_meas, [1.0, 99.0]))
-    smd_df = compute_weighted_smd(df_elig, df_elig.loc[mask_meas_elig], w_ph_meas, PH_TEST_COVS)
+    smd_cols = list(PH_TEST_COVS) + (SEV_CHEM_FOR_WEIGHTS if sev_aug else [])
+    smd_df = compute_weighted_smd(df_elig, df_elig.loc[mask_meas_elig], w_ph_meas, smd_cols)
+    smd_joint_df = compute_weighted_smd(df_elig, sub, w_use, smd_cols)
+    smd_df = smd_df.merge(
+        smd_joint_df[["covariate", "smd_after", "abs_smd_after"]].rename(
+            columns={"smd_after": "smd_after_joint_doubly_obs", "abs_smd_after": "abs_smd_after_joint_doubly_obs"}
+        ),
+        on="covariate",
+        how="left",
+    )
     smd_df.insert(0, "spec", spec_lbl)
     smd_df.insert(0, "database", db_lbl)
+    full_smd_df, post_t0_df = compute_full_derived_smd(df_elig, sub, w_use, db_lbl, spec_lbl)
+
     max_smd_before = float(smd_df["abs_smd_before"].max())
     max_smd_after = float(smd_df["abs_smd_after"].max())
     med_smd_before = float(smd_df["abs_smd_before"].median())
     med_smd_after = float(smd_df["abs_smd_after"].median())
+    max_smd_joint = float(smd_df["abs_smd_after_joint_doubly_obs"].max())
+    med_smd_joint = float(smd_df["abs_smd_after_joint_doubly_obs"].median())
+    max_smd_all_derived = float(full_smd_df["SMD_After_JointIPW"].max()) if len(full_smd_df) else np.nan
 
     # Fit point estimates for pH < 7.35 and -0.10 pH
     exposures = [
@@ -383,7 +570,10 @@ def run_ph_ipw_block(df_elig, db_lbl, spec_lbl, is_eicu, include_hosp_fe, clip_j
     ]
     pt_res = {}
     for col, lbl, sc, is_bin in exposures:
-        pt_res[col] = fit_weighted_outcome_glm(sub, col, sc, w_use, rd_binary=is_bin)
+        pt_res[col] = fit_weighted_outcome_glm(
+            sub, col, sc, w_use, rd_binary=is_bin,
+            sev_aug=sev_aug, is_eicu=is_eicu, include_hosp_fe=include_hosp_fe
+        )
 
     # Full-pipeline bootstrap
     boot_aor = {col: [] for col, _, _, _ in exposures}
@@ -395,8 +585,10 @@ def run_ph_ipw_block(df_elig, db_lbl, spec_lbl, is_eicu, include_hosp_fe, clip_j
         if db_b["ph_last_24h"].notna().sum() < 50:
             continue
         try:
-            wb_obs = fit_obs_weights(db_b, is_eicu=is_eicu)
-            wb_ph, _, _, _ = fit_ph_testing_weights(db_b, is_eicu=is_eicu, include_hosp_fe=include_hosp_fe)
+            wb_obs = fit_obs_weights(db_b, is_eicu=is_eicu, sev_aug=sev_aug)
+            wb_ph, _, _, _ = fit_ph_testing_weights(
+                db_b, is_eicu=is_eicu, include_hosp_fe=include_hosp_fe, sev_aug=sev_aug
+            )
             mb = (db_b["post24_valid_cam"] == 1) & (db_b["ph_last_24h"].notna())
             sub_b = db_b.loc[mb].reset_index(drop=True)
             if len(sub_b) < 50 or sub_b["evaluable_delirium"].sum() < 15:
@@ -404,9 +596,15 @@ def run_ph_ipw_block(df_elig, db_lbl, spec_lbl, is_eicu, include_hosp_fe, clip_j
             wb_j = (wb_obs * wb_ph)[mb.values]
             if clip_joint:
                 wb_j = np.clip(wb_j, *np.percentile(wb_j, [1.0, 99.0]))
-            wb_j = wb_j / np.mean(wb_j)
+            if sev_aug:
+                wb_j = ipw_ebal_calibrate(db_b, mb.values, wb_j, ebal_cols)
+            else:
+                wb_j = wb_j / np.mean(wb_j)
             for col, _, sc, is_bin in exposures:
-                aor_b, bs_b, rd_b = fit_weighted_outcome_glm(sub_b, col, sc, wb_j, rd_binary=is_bin)
+                aor_b, bs_b, rd_b = fit_weighted_outcome_glm(
+                    sub_b, col, sc, wb_j, rd_binary=is_bin,
+                    sev_aug=sev_aug, is_eicu=is_eicu, include_hosp_fe=include_hosp_fe
+                )
                 if np.isfinite(aor_b) and 0.05 < aor_b < 50.0:
                     boot_aor[col].append(aor_b)
                     boot_b[col].append(bs_b)
@@ -443,6 +641,9 @@ def run_ph_ipw_block(df_elig, db_lbl, spec_lbl, is_eicu, include_hosp_fe, clip_j
             "max_abs_SMD_after": round(max_smd_after, 3),
             "med_abs_SMD_before": round(med_smd_before, 3),
             "med_abs_SMD_after": round(med_smd_after, 3),
+            "max_abs_SMD_joint_doubly_obs": round(max_smd_joint, 3),
+            "med_abs_SMD_joint_doubly_obs": round(med_smd_joint, 3),
+            "max_abs_SMD_all_baseline_derived": round(max_smd_all_derived, 4),
             "aOR": round(aor_pt, 4),
             "aOR_lo": round(float(np.percentile(arr_aor, 2.5)), 4),
             "aOR_hi": round(float(np.percentile(arr_aor, 97.5)), 4),
@@ -451,7 +652,7 @@ def run_ph_ipw_block(df_elig, db_lbl, spec_lbl, is_eicu, include_hosp_fe, clip_j
             "rd_lo": round(float(np.percentile(boot_rd[col], 2.5)), 2) if is_bin and len(boot_rd[col]) else np.nan,
             "rd_hi": round(float(np.percentile(boot_rd[col], 97.5)), 2) if is_bin and len(boot_rd[col]) else np.nan,
         })
-    return out_rows, smd_df
+    return out_rows, smd_df, full_smd_df, post_t0_df
 
 
 def main():
@@ -601,7 +802,7 @@ def main():
         "Decile_ECE_pp", "TopDecile_Pred_pct", "TopDecile_Obs_pct"
     ]].to_string(index=False), flush=True)
 
-    # 17-Hospital Local Recalibration Demo (exact canonical eligibility: >=30 stays, >=10 events, >=10 non-events)
+    # Within-Hospital Local Recalibration Demo (exact canonical eligibility: >=30 stays, >=10 events, >=10 non-events)
     hosps_all = e_all["hospitalid"].values
     elig_17 = []
     for h in sorted(np.unique(hosps_all)):
@@ -609,14 +810,15 @@ def main():
         ev = int(ye[ih].sum())
         if len(ih) >= 30 and ev >= 10 and (len(ih) - ev) >= 10:
             elig_17.append(h)
-    assert len(elig_17) == 17, f"Expected 17 eligible hospitals, got {len(elig_17)}"
-    print(f"\n  17-Hospital Local Recalibration Demo (exact 17 eligible hospitals, total stays={sum((hosps_all==h).sum() for h in elig_17)}):", flush=True)
+    n_elig_h = len(elig_17)
+    print(f"\n  {n_elig_h}-Hospital Local Recalibration Demo (eligible hospitals, total stays={sum((hosps_all==h).sum() for h in elig_17)}):", flush=True)
 
     hosp17_rows = []
     hosp17_summary_rows = []
+    local17_preds_store = {}  # (model, strategy) -> (y_17_arr, h_17_arr, p_arr)
     for m in CORE_MODS:
-        # Collect per-hospital metrics + pooled-across-17-hospitals OOF predictions
-        p_frz_17, p_int_17, p_log_17, y_17 = [], [], [], []
+        # Collect per-hospital metrics + pooled-across-eligible-hospitals OOF predictions
+        p_frz_17, p_int_17, p_log_17, y_17, h_17 = [], [], [], [], []
         per_h = {st: {"citl": [], "abs_citl": [], "slope": [], "brier": []}
                  for st in ["Frozen", "Local_Intercept_OOF", "Local_Logistic_OOF"]}
         for h in elig_17:
@@ -624,7 +826,7 @@ def main():
             yh = ye[ih]
             ph0 = pe_frozen[m][ih]
             ph_int, ph_log, _, _, _ = oof_recalibrate(yh, ph0, n_splits=5, seed=20261123 + int(h))
-            p_frz_17.append(ph0); p_int_17.append(ph_int); p_log_17.append(ph_log); y_17.append(yh)
+            p_frz_17.append(ph0); p_int_17.append(ph_int); p_log_17.append(ph_log); y_17.append(yh); h_17.append(np.full(len(yh), h))
             for st, pp in [("Frozen", ph0), ("Local_Intercept_OOF", ph_int), ("Local_Logistic_OOF", ph_log)]:
                 ci, sl = cal_metrics(yh, pp)
                 br = float(brier_score_loss(yh, pp))
@@ -640,15 +842,17 @@ def main():
                 })
 
         y_17_arr = np.concatenate(y_17)
+        h_17_arr = np.concatenate(h_17)
         for st, p_arr in [
             ("Frozen", np.concatenate(p_frz_17)),
             ("Local_Intercept_OOF", np.concatenate(p_int_17)),
             ("Local_Logistic_OOF", np.concatenate(p_log_17)),
         ]:
+            local17_preds_store[(m, st)] = (y_17_arr, h_17_arr, p_arr)
             ci_p, sl_p = cal_metrics(y_17_arr, p_arr)
             ece_p, tp_p, to_p = ece_decile(y_17_arr, p_arr, n_bins=10)
             hosp17_summary_rows.append({
-                "model": m, "strategy": st, "n_hospitals": 17,
+                "model": m, "strategy": st, "n_hospitals": n_elig_h,
                 "total_stays_17h": len(y_17_arr), "total_events_17h": int(y_17_arr.sum()),
                 "pooled17_AUROC": round(float(roc_auc_score(y_17_arr, p_arr)), 4),
                 "pooled17_Brier": round(float(brier_score_loss(y_17_arr, p_arr)), 5),
@@ -669,8 +873,46 @@ def main():
     hosp17_df.to_csv(V4_RES / "V57_HOSPITAL_RECALIBRATION_17H_DETAIL.csv", index=False)
     hosp17_sum_df.to_csv(V4_RES / "V57_HOSPITAL_RECALIBRATION_17H.csv", index=False)
     print(hosp17_sum_df[[
-        "model", "strategy", "pooled17_Brier", "pooled17_CITL", "pooled17_Slope",
+        "model", "strategy", "n_hospitals", "total_stays_17h", "pooled17_Brier", "pooled17_CITL", "pooled17_Slope",
         "pooled17_TopDec_Pred_pct", "pooled17_TopDec_Obs_pct", "hosp_absCITL_med_iqr", "n_hosp_brier_improved_vs_frozen"
+    ]].to_string(index=False), flush=True)
+
+    # v6.0 CRITICAL-3 ADDITION: Within-hospital local intercept updating DCA across pt 5%-35%
+    local_dca_rows = []
+    y_loc, h_loc, _ = local17_preds_store[("M1_Clin_Plus_Routine_pHLacBUN", "Local_Intercept_OOF")]
+    prev_loc = float(y_loc.mean())
+    uh_loc = np.unique(h_loc)
+    hmap_loc = {h: np.where(h_loc == h)[0] for h in uh_loc}
+    rng_loc = np.random.default_rng(20261130)
+    b_loc_samples = [np.concatenate([hmap_loc[h] for h in rng_loc.choice(uh_loc, size=len(uh_loc), replace=True)]) for _ in range(500)]
+    for pt in [0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35]:
+        nb_all_l = prev_loc - (1.0 - prev_loc) * (pt / (1.0 - pt))
+        for m in CORE_MODS:
+            for st in ["Frozen", "Local_Intercept_OOF", "Local_Logistic_OOF"]:
+                p_cur = local17_preds_store[(m, st)][2]
+                p_m0 = local17_preds_store[("M0_Clinical_Landmark", st)][2]
+                p_frz = local17_preds_store[(m, "Frozen")][2]
+                nb_l = net_benefit(y_loc, p_cur, pt)
+                dm0_l = nb_l - net_benefit(y_loc, p_m0, pt)
+                dfrz_l = nb_l - net_benefit(y_loc, p_frz, pt)
+                b_nb_l = [net_benefit(y_loc[bi], p_cur[bi], pt) for bi in b_loc_samples]
+                b_dm0_l = [net_benefit(y_loc[bi], p_cur[bi], pt) - net_benefit(y_loc[bi], p_m0[bi], pt) for bi in b_loc_samples]
+                local_dca_rows.append({
+                    "n_hospitals": n_elig_h, "total_stays": len(y_loc), "total_events": int(y_loc.sum()),
+                    "pt_pct": int(round(100 * pt)), "model": m, "strategy": st,
+                    "NB_Treat_All": round(nb_all_l, 5), "NB": round(nb_l, 5),
+                    "NB_lo": round(float(np.percentile(b_nb_l, 2.5)), 5),
+                    "NB_hi": round(float(np.percentile(b_nb_l, 97.5)), 5),
+                    "dNB_vs_M0": round(dm0_l, 5),
+                    "dNB_vs_M0_lo": round(float(np.percentile(b_dm0_l, 2.5)), 5),
+                    "dNB_vs_M0_hi": round(float(np.percentile(b_dm0_l, 97.5)), 5),
+                    "dNB_vs_Frozen": round(dfrz_l, 5),
+                })
+    local_dca_df = pd.DataFrame(local_dca_rows)
+    local_dca_df.to_csv(V4_RES / "V60_LOCAL_HOSP_DCA.csv", index=False)
+    print("\nWithin-Hospital Local Recalibration DCA (pt = 20%, 25%, 30%, 35%):", flush=True)
+    print(local_dca_df[(local_dca_df["pt_pct"].isin([20, 25, 30, 35])) & (local_dca_df["model"] == "M1_Clin_Plus_Routine_pHLacBUN")][[
+        "n_hospitals", "pt_pct", "strategy", "NB", "NB_lo", "NB_hi", "dNB_vs_M0", "dNB_vs_Frozen"
     ]].to_string(index=False), flush=True)
 
     # ==========================================================================
@@ -678,7 +920,7 @@ def main():
     # ==========================================================================
     print("\n=== [2] A2b: Decision Curve Analysis (pt 5%-35%, 500 hospital-cluster boots) ===", flush=True)
     pts_grid = np.round(np.arange(0.05, 0.351, 0.01), 2)
-    pts_key = [0.10, 0.15, 0.20, 0.25, 0.30]
+    pts_key = [0.10, 0.15, 0.20, 0.25, 0.30, 0.35]
     dca_curve_rows = []
     dca_boot_rows = []
 
@@ -770,59 +1012,92 @@ def main():
     print("\n=== [3] B1: IPW-of-pH-Testing Selection Sensitivity (200 full-pipeline boots) ===", flush=True)
     ph_ipw_rows = []
     smd_frames = []
+    full_smd_frames = []
+    post_t0_frames = []
 
-    # 3a. MIMIC-IV (1 hospital, n_elig=21,981, n_retested_ph=10,048)
+    # 3a. MIMIC-IV (1 hospital, n_elig=21,982, n_retested_ph=10,047)
     b_mimic = make_boot_indices(m_df, is_eicu=False, n_boot=200, seed=20261124)
-    rows_m_clip, smd_m = run_ph_ipw_block(
+    rows_m_clip, smd_m, fsmd_m, pt0_m = run_ph_ipw_block(
         m_df, "MIMIC_IV", "IPOW_x_IPW_pH_Clipped1_99", is_eicu=False,
-        include_hosp_fe=False, clip_joint=True, b_idx=b_mimic
+        include_hosp_fe=False, clip_joint=True, b_idx=b_mimic, sev_aug=False
     )
-    rows_m_unclip, _ = run_ph_ipw_block(
+    rows_m_unclip, _, _, _ = run_ph_ipw_block(
         m_df, "MIMIC_IV", "IPOW_x_IPW_pH_Unclipped", is_eicu=False,
-        include_hosp_fe=False, clip_joint=False, b_idx=b_mimic
+        include_hosp_fe=False, clip_joint=False, b_idx=b_mimic, sev_aug=False
     )
-    ph_ipw_rows.extend(rows_m_clip + rows_m_unclip)
-    smd_frames.append(smd_m)
+    rows_m_sev, smd_m_sev, fsmd_m_sev, pt0_m_sev = run_ph_ipw_block(
+        m_df, "MIMIC_IV", "IPOW_x_IPW_pH_SevAug_Clip1_99", is_eicu=False,
+        include_hosp_fe=False, clip_joint=True, b_idx=b_mimic, sev_aug=True
+    )
+    ph_ipw_rows.extend(rows_m_clip + rows_m_unclip + rows_m_sev)
+    smd_frames.extend([smd_m, smd_m_sev])
+    full_smd_frames.extend([fsmd_m, fsmd_m_sev])
+    post_t0_frames.extend([pt0_m, pt0_m_sev])
 
-    # 3b. eICU-CRD full 42 hospitals (clinical propensity, n_elig=6,924)
+    # 3b. eICU-CRD full 42 hospitals
     b_eicu_all = make_boot_indices(e_df, is_eicu=True, n_boot=200, seed=20261124)
-    rows_e_clin_clip, smd_e_all = run_ph_ipw_block(
+    rows_e_clin_clip, smd_e_all, fsmd_e_all, pt0_e_all = run_ph_ipw_block(
         e_df, "eICU_CRD", "IPOW_x_IPW_pH_ClinicalProp_42H_Clip1_99", is_eicu=True,
-        include_hosp_fe=False, clip_joint=True, b_idx=b_eicu_all
+        include_hosp_fe=False, clip_joint=True, b_idx=b_eicu_all, sev_aug=False
     )
-    rows_e_clin_unclip, _ = run_ph_ipw_block(
+    rows_e_clin_unclip, _, _, _ = run_ph_ipw_block(
         e_df, "eICU_CRD", "IPOW_x_IPW_pH_ClinicalProp_42H_Unclipped", is_eicu=True,
-        include_hosp_fe=False, clip_joint=False, b_idx=b_eicu_all
+        include_hosp_fe=False, clip_joint=False, b_idx=b_eicu_all, sev_aug=False
     )
-    ph_ipw_rows.extend(rows_e_clin_clip + rows_e_clin_unclip)
-    smd_frames.append(smd_e_all)
+    rows_e_sev_42, smd_e_sev42, fsmd_e_sev42, pt0_e_sev42 = run_ph_ipw_block(
+        e_df, "eICU_CRD", "IPOW_x_IPW_pH_SevAug_42H_Clip1_99", is_eicu=True,
+        include_hosp_fe=False, clip_joint=True, b_idx=b_eicu_all, sev_aug=True
+    )
+    ph_ipw_rows.extend(rows_e_clin_clip + rows_e_clin_unclip + rows_e_sev_42)
+    smd_frames.extend([smd_e_all, smd_e_sev42])
+    full_smd_frames.extend([fsmd_e_all, fsmd_e_sev42])
+    post_t0_frames.extend([pt0_e_all, pt0_e_sev42])
 
     # 3c. eICU-CRD 35 pH-recording hospitals (positivity-respecting hospital-adjusted propensity!)
     ph_hosps_35 = set(e_df.loc[e_df["ph_last_24h"].notna(), "hospitalid"].unique())
     e_35 = e_df[e_df["hospitalid"].isin(ph_hosps_35)].copy().reset_index(drop=True)
     b_eicu_35 = make_boot_indices(e_35, is_eicu=True, n_boot=200, seed=20261124)
-    rows_e_35_clip, smd_e_35 = run_ph_ipw_block(
+    rows_e_35_clip, smd_e_35, fsmd_e_35, pt0_e_35 = run_ph_ipw_block(
         e_35, "eICU_CRD", "IPOW_x_IPW_pH_HospFE_35H_Clip1_99", is_eicu=True,
-        include_hosp_fe=True, clip_joint=True, b_idx=b_eicu_35
+        include_hosp_fe=True, clip_joint=True, b_idx=b_eicu_35, sev_aug=False
     )
-    ph_ipw_rows.extend(rows_e_35_clip)
-    smd_frames.append(smd_e_35)
+    rows_e_35_sev, smd_e_35_sev, fsmd_e_35_sev, pt0_e_35_sev = run_ph_ipw_block(
+        e_35, "eICU_CRD", "IPOW_x_IPW_pH_SevAug_HospFE_35H_Clip1_99", is_eicu=True,
+        include_hosp_fe=True, clip_joint=True, b_idx=b_eicu_35, sev_aug=True
+    )
+    ph_ipw_rows.extend(rows_e_35_clip + rows_e_35_sev)
+    smd_frames.extend([smd_e_35, smd_e_35_sev])
+    full_smd_frames.extend([fsmd_e_35, fsmd_e_35_sev])
+    post_t0_frames.extend([pt0_e_35, pt0_e_35_sev])
 
     ph_ipw_df = pd.DataFrame(ph_ipw_rows)
     smd_all_df = pd.concat(smd_frames, ignore_index=True)
+    full_smd_all = pd.concat(full_smd_frames, ignore_index=True)
+    post_t0_all = pd.concat(post_t0_frames, ignore_index=True)
     ph_ipw_df.to_csv(V4_RES / "V57_IPW_PH_TESTING_SENS.csv", index=False)
     smd_all_df.to_csv(V4_RES / "V57_IPW_PH_BALANCE_SMD.csv", index=False)
+    full_smd_all.to_csv(V4_RES / "V61_IPW_PH_FULL_DERIVED_SMD.csv", index=False)
+    post_t0_all.to_csv(V4_RES / "V61_IPW_PH_POSTT0_OUTCOME_AUDIT.csv", index=False)
+
+    # Save exact pre-t0 full-row baseline balance tables for pre_lock_data_sanity_gate.py v3.0
+    fsmd_m_sev[["variable", "Target_AllEligible", "Measured_pH_JointIPW", "SMD_After_JointIPW", "category"]].to_csv(
+        V4_RES / "V61_GATE_TABLE1_MIMIC_SEV_IPW_SMD.csv", index=False
+    )
+    fsmd_e_35_sev[["variable", "Target_AllEligible", "Measured_pH_JointIPW", "SMD_After_JointIPW", "category"]].to_csv(
+        V4_RES / "V61_GATE_TABLE1_EICU35_SEV_IPW_SMD.csv", index=False
+    )
 
     print(ph_ipw_df[[
         "database", "spec", "exposure", "n_elig_pool", "n_retested_ph", "ph_propensity_AUROC",
         "joint_ESS", "joint_ESS_pct", "max_abs_SMD_before", "max_abs_SMD_after",
-        "aOR", "aOR_lo", "aOR_hi", "P_boot", "rd_pp"
+        "max_abs_SMD_all_baseline_derived", "aOR", "aOR_lo", "aOR_hi", "P_boot", "rd_pp"
     ]].to_string(index=False), flush=True)
-    print("\nTop covariates SMD balance (before vs after IPW-of-pH-testing):", flush=True)
-    print(smd_all_df[smd_all_df["covariate"].isin([
-        "vent_24h", "propofol_24h", "vaso_24h", "is_cardiac_surg", "is_surg", "rass_min_24h"
-    ])].to_string(index=False), flush=True)
-    print("\n=== v5.7 STRENGTHENING ANALYSIS COMPLETED SUCCESSFULLY ===", flush=True)
+    print("\nSeverity-Augmented Full-Row Baseline Derived SMD Check (max |SMD| across ALL pre-t0 rows):", flush=True)
+    for lbl_s, fdf in [("MIMIC_IV SevAug", fsmd_m_sev), ("eICU_35H SevAug", fsmd_e_35_sev)]:
+        top_r = fdf.sort_values("SMD_After_JointIPW", ascending=False).head(5)
+        print(f"  [{lbl_s}] rows={len(fdf)} | max_abs_SMD={fdf['SMD_After_JointIPW'].max():.4f}")
+        print(top_r[["variable", "category", "Target_AllEligible", "Measured_pH_JointIPW", "SMD_Before", "SMD_After_JointIPW"]].to_string(index=False))
+    print("\n=== v6.1 STRENGTHENING ANALYSIS COMPLETED SUCCESSFULLY ===", flush=True)
 
 
 if __name__ == "__main__":

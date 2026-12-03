@@ -48,8 +48,8 @@ V4 = ROOT / "revision_v4_mechanism"
 V4_PRIV = V4 / "private"
 V4_RES = V4 / "results"
 
-MIMIC_DIR = Path("/Volumes/Extreme SSD/2T H2/mimic_downloads/mimiciv_v31")
-EICU_DIR = Path("/Volumes/Extreme SSD/2T H2/mimic_downloads/eicu_crd/physionet.org/files/eicu-crd/2.0")
+MIMIC_DIR = Path("<PHYSIONET_DATA_ROOT> H2/mimic_downloads/mimiciv_v31")
+EICU_DIR = Path("<PHYSIONET_DATA_ROOT> H2/mimic_downloads/eicu_crd/physionet.org/files/eicu-crd/2.0")
 
 OBS_COVS = [
     "age", "female", "is_surg", "is_cardiac_surg", "vent_24h", "vaso_24h",
@@ -398,6 +398,9 @@ post_units = defaultdict(Counter)
 post_hosps = defaultdict(lambda: defaultdict(set))
 raw_ca_day1 = []  # (hosp, val, u_sys, u_int) across [-24, 24) h (and also [-24, 168] for hospital mode matching 01!)
 raw_ca_all = defaultdict(list)
+eicu_ph_strict_order_rows = defaultdict(list)  # (off_h, val) requiring labresultoffset <= labresultrevisedoffset <= 1440 min
+eicu_ph_rev_before_samp_rows = 0
+eicu_ph_rev_before_samp_stays = set()
 
 with gzip.open(EICU_DIR / "lab.csv.gz", "rt", encoding="utf-8", errors="replace") as f:
     for row in csv.DictReader(f):
@@ -405,7 +408,8 @@ with gzip.open(EICU_DIR / "lab.csv.gz", "rt", encoding="utf-8", errors="replace"
         if sid not in eicu_stays:
             continue
         try:
-            off_h = float(row["labresultoffset"]) / 60.0
+            off_raw = float(row["labresultoffset"])
+            off_h = off_raw / 60.0
             val = float(row["labresult"])
         except Exception:
             continue
@@ -431,6 +435,23 @@ with gzip.open(EICU_DIR / "lab.csv.gz", "rt", encoding="utf-8", errors="replace"
             if lo <= val <= hi:
                 post_units[vkey][u_sys] += 1
                 post_hosps[vkey][u_sys].add(h_id)
+                if vkey == "ph" and 0.0 <= off_h < 24.0:
+                    try:
+                        rev_raw = float(row.get("labresultrevisedoffset"))
+                    except Exception:
+                        rev_raw = None
+                    if rev_raw is not None and rev_raw <= 1440.0:
+                        if rev_raw < off_raw:
+                            eicu_ph_rev_before_samp_rows += 1
+                            eicu_ph_rev_before_samp_stays.add(sid)
+                        else:
+                            eicu_ph_strict_order_rows[sid].append((off_h, val))
+
+eicu_ph_strict_order_map = {}
+for sid, arr in eicu_ph_strict_order_rows.items():
+    arr.sort(key=lambda x: x[0])
+    eicu_ph_strict_order_map[sid] = arr[-1][1]
+print(f"  eICU day-1 pH strict sampling<=revision<=24h audit: {eicu_ph_rev_before_samp_rows} rows ({len(eicu_ph_rev_before_samp_stays)} stays) had revised<sampling; retained {len(eicu_ph_strict_order_map)} eligible stays.", flush=True)
 
 # Apply EXACT same hospital-verified ca_ion harmonization rule as 01_extract_stewart_and_longitudinal.py!
 hosp_ca_mode = {}
@@ -563,7 +584,7 @@ r_sigc = fit_full_pipeline_ipow(ee, lambda d: (~d["hospitalid"].astype(str).isin
 sens_rows.append({"database": "eICU_CRD", "sensitivity": "SIG_full_Excl_Unconverted_mmol_Hosp", "exposure": "SIG_full (+4 mEq/L)",
                   **r_sigc, "note": f"Full-pipeline boot; excluded unconverted-mmol/L hosp={sorted(unconv_mmol_hosps)}"})
 
-# Audit exact count of MIMIC nested-E2 stays lacking paired PCO2 (356)
+# Audit exact count of MIMIC nested-E2 stays lacking paired PCO2
 req_e2 = ["is_e2", "ph_last_24h", "log_lac_any", "acag_nonlac_anylac", "alb_m24_24h", "sid_elec", "lm24_osm_eff", "log_bun_24h"]
 m_e2_sub = cohorts["mimic"][(cohorts["mimic"]["post24_valid_cam"] == 1) & cohorts["mimic"][req_e2].notna().all(axis=1)]
 n_no_pco2 = int(m_e2_sub["pco2_last_24h"].isna().sum())
@@ -571,6 +592,77 @@ print(f"  Verified MIMIC nested-E2 subset n={len(m_e2_sub)}, missing paired PCO2
 sens_rows.append({"database": "MIMIC_IV", "sensitivity": "Nested_E2_Missing_PCO2_Audit", "exposure": "pco2_last_24h_isna",
                   "n": len(m_e2_sub), "events": n_no_pco2, "boot_ok": 0, "aOR": np.nan, "aOR_lo": np.nan, "aOR_hi": np.nan,
                   "RD_pp": np.nan, "RD_lo": np.nan, "RD_hi": np.nan, "note": f"Exact count of MIMIC nested-E2 stays without paired PCO2 = {n_no_pco2}"})
+
+# 4e. v6.0 CRITICAL-4: Real-time 24h availability sensitivity (MIMIC storetime <= 24h; eICU labresultrevisedoffset <= 24h)
+rt_rows = []
+for db_k, db_lbl, ts_lbl in [
+    ("mimic", "MIMIC_IV", "storetime_le_24h"),
+    ("eicu", "eICU_CRD", "labresultrevisedoffset_le_24h"),
+]:
+    d_rt = cohorts[db_k].copy()
+    has_chart = d_rt["ph_last_24h"].notna()
+    has_avail = d_rt["ph_last_24h_avail24"].notna()
+    n_chart_elig = int(has_chart.sum())
+    n_avail_elig = int(has_avail.sum())
+    n_lost_ph_elig = int((has_chart & ~has_avail).sum())
+    # Stays whose selected last day-1 pH changed value when restricted to avail24 (i.e., original last pH stored/revised post-24h)
+    diff_val_elig = has_chart & (~has_avail | (np.abs(d_rt["ph_last_24h"] - d_rt["ph_last_24h_avail24"]) > 1e-6))
+    n_diff_elig = int(diff_val_elig.sum())
+    n_diff_ret = int((diff_val_elig & (d_rt["post24_valid_cam"] == 1)).sum())
+    # Stays crossing 7.35 threshold among those retaining a pH value
+    both_ph = has_chart & has_avail
+    n_cross_elig = int((both_ph & ((d_rt["ph_last_24h"] < 7.35) != (d_rt["ph_last_24h_avail24"] < 7.35))).sum())
+    n_cross_ret = int((both_ph & (d_rt["post24_valid_cam"] == 1) & ((d_rt["ph_last_24h"] < 7.35) != (d_rt["ph_last_24h_avail24"] < 7.35))).sum())
+    d_rt["acidemia_avail24"] = np.where(d_rt["ph_last_24h_avail24"].notna(), (d_rt["ph_last_24h_avail24"] < 7.35).astype(float), np.nan)
+    r_rt = fit_full_pipeline_ipow(d_rt, lambda d: d["acidemia_avail24"].notna(), "acidemia_avail24", 1.0,
+                                  is_eicu=(db_k == "eicu"), n_boot=150)
+    rt_rows.append({
+        "database": db_lbl, "availability_rule": ts_lbl,
+        "n_chart_ph_elig": n_chart_elig, "n_avail24_ph_elig": n_avail_elig,
+        "n_lost_ph_elig": n_lost_ph_elig, "n_changed_or_lost_elig": n_diff_elig,
+        "n_changed_or_lost_ret": n_diff_ret, "n_crossed_735_elig": n_cross_elig,
+        "n_crossed_735_ret": n_cross_ret, **r_rt,
+    })
+    sens_rows.append({
+        "database": db_lbl, "sensitivity": f"Realtime_Avail24_{ts_lbl}", "exposure": "pH < 7.35 (avail <=24h)",
+        **r_rt, "note": f"Lost pH elig={n_lost_ph_elig}, crossed 7.35 elig={n_cross_elig}, ret={n_cross_ret}",
+    })
+
+# 4f. Strict chronological eICU real-time rule: labresultoffset <= labresultrevisedoffset <= 24h
+d_rt_strict = cohorts["eicu"].copy()
+d_rt_strict["ph_last_24h_strict_order"] = d_rt_strict["stay_id"].map(eicu_ph_strict_order_map)
+has_chart_s = d_rt_strict["ph_last_24h"].notna()
+has_avail_s = d_rt_strict["ph_last_24h_strict_order"].notna()
+n_chart_s = int(has_chart_s.sum())
+n_avail_s = int(has_avail_s.sum())
+n_lost_s = int((has_chart_s & ~has_avail_s).sum())
+diff_s = has_chart_s & (~has_avail_s | (np.abs(d_rt_strict["ph_last_24h"] - d_rt_strict["ph_last_24h_strict_order"]) > 1e-6))
+n_diff_s_elig = int(diff_s.sum())
+n_diff_s_ret = int((diff_s & (d_rt_strict["post24_valid_cam"] == 1)).sum())
+both_s = has_chart_s & has_avail_s
+n_cross_s_elig = int((both_s & ((d_rt_strict["ph_last_24h"] < 7.35) != (d_rt_strict["ph_last_24h_strict_order"] < 7.35))).sum())
+n_cross_s_ret = int((both_s & (d_rt_strict["post24_valid_cam"] == 1) & ((d_rt_strict["ph_last_24h"] < 7.35) != (d_rt_strict["ph_last_24h_strict_order"] < 7.35))).sum())
+d_rt_strict["acidemia_strict_order"] = np.where(d_rt_strict["ph_last_24h_strict_order"].notna(), (d_rt_strict["ph_last_24h_strict_order"] < 7.35).astype(float), np.nan)
+r_rt_strict = fit_full_pipeline_ipow(d_rt_strict, lambda d: d["acidemia_strict_order"].notna(), "acidemia_strict_order", 1.0,
+                                     is_eicu=True, n_boot=150)
+rt_rows.append({
+    "database": "eICU_CRD", "availability_rule": "labresultoffset_le_revisedoffset_le_24h",
+    "n_chart_ph_elig": n_chart_s, "n_avail24_ph_elig": n_avail_s,
+    "n_lost_ph_elig": n_lost_s, "n_changed_or_lost_elig": n_diff_s_elig,
+    "n_changed_or_lost_ret": n_diff_s_ret, "n_crossed_735_elig": n_cross_s_elig,
+    "n_crossed_735_ret": n_cross_s_ret, **r_rt_strict,
+})
+sens_rows.append({
+    "database": "eICU_CRD", "sensitivity": "Realtime_Avail24_labresultoffset_le_revisedoffset_le_24h",
+    "exposure": "pH < 7.35 (sampling <= revised <= 24h)",
+    **r_rt_strict,
+    "note": f"Excl {eicu_ph_rev_before_samp_rows} rows ({len(eicu_ph_rev_before_samp_stays)} stays) revised<sampling; lost elig={n_lost_s}, crossed 7.35 elig={n_cross_s_elig}",
+})
+
+rt_df = pd.DataFrame(rt_rows)
+rt_df.to_csv(V4_RES / "V60_STORETIME_REALTIME_SENS.csv", index=False)
+print("\n=== [4e] v6.0 Real-Time 24h Availability Sensitivity (storetime / revisedoffset <= 24h) ===", flush=True)
+print(rt_df.to_string(index=False), flush=True)
 
 m1e_df = pd.DataFrame(sens_rows)
 m1e_df.to_csv(V4_RES / "V41_M1e_PH_WITHIN_SUBSET_AND_ARTERIAL_SENS.csv", index=False)

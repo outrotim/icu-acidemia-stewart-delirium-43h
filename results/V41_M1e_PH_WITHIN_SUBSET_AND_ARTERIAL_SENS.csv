@@ -1,8 +1,11 @@
 database,sensitivity,exposure,n,events,boot_ok,aOR,aOR_lo,aOR_hi,RD_pp,RD_lo,RD_hi,note
-MIMIC_IV,Within_Measured_pH_IPOW_Incl_pH,pH < 7.35,10048,1874,150,1.326,1.167,1.468,3.56,1.94,4.89,Full-pipeline boot; Within-pH IPOW ESS=9541.6
-MIMIC_IV,Within_NonAcidemic_pH_ge735_Only,HCO3 < 22 vs >= 22,7517,1266,150,1.201,1.059,1.421,2.13,0.66,4.12,Full-pipeline boot; clean ref excludes pH < 7.35 (same-stay day-1 labs)
-eICU_CRD,Within_Measured_pH_IPOW_Incl_pH,pH < 7.35,1699,321,150,1.818,1.504,2.325,9.03,5.21,13.08,Full-pipeline boot; Within-pH IPOW ESS=1655.7
-eICU_CRD,Within_NonAcidemic_pH_ge735_Only,HCO3 < 22 vs >= 22,1154,184,150,1.648,1.069,2.448,6.73,0.81,12.04,Full-pipeline boot; clean ref excludes pH < 7.35 (same-stay day-1 labs)
-MIMIC_IV,Arterial_Only_LastDay1_pH_Specimen,pH < 7.35 (ART. only),5756,1216,150,1.312,1.102,1.489,3.55,1.23,5.5,Full-pipeline boot; n_eligible_ART=8406
-eICU_CRD,SIG_full_Excl_Unconverted_mmol_Hosp,SIG_full (+4 mEq/L),510,102,150,1.2,0.879,1.791,,,,Full-pipeline boot; excluded unconverted-mmol/L hosp=['394']
-MIMIC_IV,Nested_E2_Missing_PCO2_Audit,pco2_last_24h_isna,2841,356,0,,,,,,,Exact count of MIMIC nested-E2 stays without paired PCO2 = 356
+MIMIC_IV,Within_Measured_pH_IPOW_Incl_pH,pH < 7.35,10047,1874,150,1.322,1.144,1.478,3.54,1.64,5.03,Full-pipeline boot; Within-pH IPOW ESS=9541.0
+MIMIC_IV,Within_NonAcidemic_pH_ge735_Only,HCO3 < 22 vs >= 22,7518,1267,150,1.211,1.033,1.402,2.24,0.37,3.85,Full-pipeline boot; clean ref excludes pH < 7.35 (same-stay day-1 labs)
+eICU_CRD,Within_Measured_pH_IPOW_Incl_pH,pH < 7.35,1799,334,150,1.873,1.559,2.337,9.44,6.04,13.3,Full-pipeline boot; Within-pH IPOW ESS=1752.1
+eICU_CRD,Within_NonAcidemic_pH_ge735_Only,HCO3 < 22 vs >= 22,1212,188,150,1.681,1.162,2.505,6.87,1.76,12.42,Full-pipeline boot; clean ref excludes pH < 7.35 (same-stay day-1 labs)
+MIMIC_IV,Arterial_Only_LastDay1_pH_Specimen,pH < 7.35 (ART. only),5755,1215,150,1.301,1.098,1.459,3.44,1.2,5.02,Full-pipeline boot; n_eligible_ART=8405
+eICU_CRD,SIG_full_Excl_Unconverted_mmol_Hosp,SIG_full (+4 mEq/L),532,105,150,1.197,0.9,1.832,,,,Full-pipeline boot; excluded unconverted-mmol/L hosp=['394']
+MIMIC_IV,Nested_E2_Missing_PCO2_Audit,pco2_last_24h_isna,2842,356,0,,,,,,,Exact count of MIMIC nested-E2 stays without paired PCO2 = 356
+MIMIC_IV,Realtime_Avail24_storetime_le_24h,pH < 7.35 (avail <=24h),10041,1873,150,1.312,1.173,1.473,3.47,1.96,5.06,"Lost pH elig=6, crossed 7.35 elig=16, ret=15"
+eICU_CRD,Realtime_Avail24_labresultrevisedoffset_le_24h,pH < 7.35 (avail <=24h),1791,334,150,1.886,1.54,2.32,9.51,5.73,13.76,"Lost pH elig=10, crossed 7.35 elig=5, ret=5"
+eICU_CRD,Realtime_Avail24_labresultoffset_le_revisedoffset_le_24h,pH < 7.35 (sampling <= revised <= 24h),1748,328,150,1.862,1.507,2.317,9.39,5.59,13.76,"Excl 151 rows (116 stays) revised<sampling; lost elig=57, crossed 7.35 elig=16"

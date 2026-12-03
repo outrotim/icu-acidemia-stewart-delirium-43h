@@ -9,7 +9,7 @@ suppressPackageStartupMessages({
   library(parallel)
 })
 
-ROOT    <- file.path(Sys.getenv("PAPER1_ROOT", "."), ""
+ROOT    <- Sys.getenv("PAPER1_ROOT", ".")
 R3_PRIV <- file.path(ROOT, "revision_r3/clinical/private")
 V4_PRIV <- file.path(ROOT, "revision_v4_mechanism/private")
 V4_RES  <- file.path(ROOT, "revision_v4_mechanism/results")
@@ -35,7 +35,7 @@ for (db in c("mimic", "eicu")) {
   df$cluster_id <- if (db == "mimic") df$stay_id else as.character(df$hospitalid)
 
   if (db == "mimic") {
-    adm_p <- "/Volumes/Extreme SSD/2T H2/mimic_downloads/mimiciv_v31/hosp/admissions.csv.gz"
+    adm_p <- "<PHYSIONET_DATA_ROOT> H2/mimic_downloads/mimiciv_v31/hosp/admissions.csv.gz"
     adm_df <- read.csv(gzfile(adm_p), stringsAsFactors = FALSE)[, c("hadm_id", "deathtime")]
     dth_raw <- adm_df$deathtime[match(df$hadm_id, adm_df$hadm_id)]
     t_in_ct <- as.POSIXct(df$intime, tz = "UTC")

@@ -1,106 +1,106 @@
-model,term,frozen_coef,frozen_mimic_median,eicu_all5106_imputed_pct
-M0_Clinical_Landmark,const,-3.722226,,0.0
-M0_Clinical_Landmark,age,0.013879,,0.0
-M0_Clinical_Landmark,female,0.17457,,0.0
-M0_Clinical_Landmark,vent_24h,0.39026,,0.0
-M0_Clinical_Landmark,vaso_24h,0.496462,,0.0
-M0_Clinical_Landmark,propofol_24h,-0.191942,,0.0
-M0_Clinical_Landmark,benzo_24h,0.78129,,0.0
-M0_Clinical_Landmark,dex_24h,-0.075326,,0.0
-M0_Clinical_Landmark,opioid_24h,0.065405,,0.0
-M0_Clinical_Landmark,rass_min_24h_imp,-0.174048,-1.0,0.0
-M0_Clinical_Landmark,log_cr_base_imp,0.534546,0.6931,12.51
-M0_Clinical_Landmark,base_hgb_imp,-0.050507,11.0,12.24
-M0_Clinical_Landmark,log_wbc_base_imp,0.188511,2.4423,14.39
-M1_Clin_Plus_Routine_pHLacBUN,const,7.806785,,0.0
-M1_Clin_Plus_Routine_pHLacBUN,age,0.008131,,0.0
-M1_Clin_Plus_Routine_pHLacBUN,female,0.20339,,0.0
-M1_Clin_Plus_Routine_pHLacBUN,vent_24h,0.38176,,0.0
-M1_Clin_Plus_Routine_pHLacBUN,vaso_24h,0.418219,,0.0
-M1_Clin_Plus_Routine_pHLacBUN,propofol_24h,-0.145351,,0.0
-M1_Clin_Plus_Routine_pHLacBUN,benzo_24h,0.7455,,0.0
-M1_Clin_Plus_Routine_pHLacBUN,dex_24h,-0.017238,,0.0
-M1_Clin_Plus_Routine_pHLacBUN,opioid_24h,0.061673,,0.0
-M1_Clin_Plus_Routine_pHLacBUN,rass_min_24h_imp,-0.176243,-1.0,0.0
-M1_Clin_Plus_Routine_pHLacBUN,log_cr_base_imp,-0.025815,0.6931,12.51
-M1_Clin_Plus_Routine_pHLacBUN,base_hgb_imp,-0.043041,11.0,12.24
-M1_Clin_Plus_Routine_pHLacBUN,log_wbc_base_imp,0.146762,2.4423,14.39
-M1_Clin_Plus_Routine_pHLacBUN,ph_last_24h_imp,-1.748965,7.38,66.73
-M1_Clin_Plus_Routine_pHLacBUN,log_lac_any_imp,0.602874,0.9555,53.07
-M1_Clin_Plus_Routine_pHLacBUN,log_bun_24h_imp,0.522433,2.9444,12.97
-M2_Clin_Plus_StewartValues_NoMiss,const,8.308263,,0.0
-M2_Clin_Plus_StewartValues_NoMiss,age,0.010281,,0.0
-M2_Clin_Plus_StewartValues_NoMiss,female,0.168835,,0.0
-M2_Clin_Plus_StewartValues_NoMiss,vent_24h,0.366443,,0.0
-M2_Clin_Plus_StewartValues_NoMiss,vaso_24h,0.389797,,0.0
-M2_Clin_Plus_StewartValues_NoMiss,propofol_24h,-0.090395,,0.0
-M2_Clin_Plus_StewartValues_NoMiss,benzo_24h,0.737059,,0.0
-M2_Clin_Plus_StewartValues_NoMiss,dex_24h,-0.006489,,0.0
-M2_Clin_Plus_StewartValues_NoMiss,opioid_24h,0.096773,,0.0
-M2_Clin_Plus_StewartValues_NoMiss,rass_min_24h_imp,-0.186396,-1.0,0.0
-M2_Clin_Plus_StewartValues_NoMiss,log_cr_base_imp,-0.088328,0.6931,12.51
-M2_Clin_Plus_StewartValues_NoMiss,base_hgb_imp,-0.019478,11.0,12.24
-M2_Clin_Plus_StewartValues_NoMiss,log_wbc_base_imp,0.098058,2.4423,14.39
-M2_Clin_Plus_StewartValues_NoMiss,ph_last_24h_imp,-2.140541,7.38,66.73
-M2_Clin_Plus_StewartValues_NoMiss,log_lac_any_imp,0.409912,0.9555,53.07
-M2_Clin_Plus_StewartValues_NoMiss,log_bun_24h_imp,0.397137,2.9444,12.97
-M2_Clin_Plus_StewartValues_NoMiss,acag_imp,0.055742,13.0,36.23
-M2_Clin_Plus_StewartValues_NoMiss,alb_m24_24h_imp,-0.439735,3.3,26.89
-M2_Clin_Plus_StewartValues_NoMiss,sid_elec_imp,0.037204,38.1,14.39
-M2_Clin_Plus_StewartValues_NoMiss,lm24_osm_eff_imp,0.006926,282.83,13.42
-M3_Clin_Plus_OrderingMissOnly,const,-3.330702,,0.0
-M3_Clin_Plus_OrderingMissOnly,age,0.01471,,0.0
-M3_Clin_Plus_OrderingMissOnly,female,0.167273,,0.0
-M3_Clin_Plus_OrderingMissOnly,vent_24h,0.293631,,0.0
-M3_Clin_Plus_OrderingMissOnly,vaso_24h,0.435729,,0.0
-M3_Clin_Plus_OrderingMissOnly,propofol_24h,-0.172632,,0.0
-M3_Clin_Plus_OrderingMissOnly,benzo_24h,0.789679,,0.0
-M3_Clin_Plus_OrderingMissOnly,dex_24h,-0.06371,,0.0
-M3_Clin_Plus_OrderingMissOnly,opioid_24h,0.078645,,0.0
-M3_Clin_Plus_OrderingMissOnly,rass_min_24h_imp,-0.144576,-1.0,0.0
-M3_Clin_Plus_OrderingMissOnly,log_cr_base_imp,0.468537,0.6931,12.51
-M3_Clin_Plus_OrderingMissOnly,base_hgb_imp,-0.04978,11.0,12.24
-M3_Clin_Plus_OrderingMissOnly,log_wbc_base_imp,0.19284,2.4423,14.39
-M3_Clin_Plus_OrderingMissOnly,ph_miss,-0.467959,,0.0
-M3_Clin_Plus_OrderingMissOnly,lac_miss,-0.024142,,0.0
-M3_Clin_Plus_OrderingMissOnly,alb_miss,-0.311376,,0.0
-M3_Clin_Plus_OrderingMissOnly,panel_miss,0.21817,,0.0
-M4_Clin_Plus_Stewart_And_Miss,const,8.416521,,0.0
-M4_Clin_Plus_Stewart_And_Miss,age,0.011031,,0.0
-M4_Clin_Plus_Stewart_And_Miss,female,0.163662,,0.0
-M4_Clin_Plus_Stewart_And_Miss,vent_24h,0.278143,,0.0
-M4_Clin_Plus_Stewart_And_Miss,vaso_24h,0.352406,,0.0
-M4_Clin_Plus_Stewart_And_Miss,propofol_24h,-0.077857,,0.0
-M4_Clin_Plus_Stewart_And_Miss,benzo_24h,0.746692,,0.0
-M4_Clin_Plus_Stewart_And_Miss,dex_24h,-0.001526,,0.0
-M4_Clin_Plus_Stewart_And_Miss,opioid_24h,0.103956,,0.0
-M4_Clin_Plus_Stewart_And_Miss,rass_min_24h_imp,-0.160697,-1.0,0.0
-M4_Clin_Plus_Stewart_And_Miss,log_cr_base_imp,-0.10777,0.6931,12.51
-M4_Clin_Plus_Stewart_And_Miss,base_hgb_imp,-0.021054,11.0,12.24
-M4_Clin_Plus_Stewart_And_Miss,log_wbc_base_imp,0.100563,2.4423,14.39
-M4_Clin_Plus_Stewart_And_Miss,ph_last_24h_imp,-2.119397,7.38,66.73
-M4_Clin_Plus_Stewart_And_Miss,log_lac_any_imp,0.390872,0.9555,53.07
-M4_Clin_Plus_Stewart_And_Miss,log_bun_24h_imp,0.378302,2.9444,12.97
-M4_Clin_Plus_Stewart_And_Miss,acag_imp,0.045921,13.0,36.23
-M4_Clin_Plus_Stewart_And_Miss,alb_m24_24h_imp,-0.393139,3.3,26.89
-M4_Clin_Plus_Stewart_And_Miss,sid_elec_imp,0.038312,38.1,14.39
-M4_Clin_Plus_Stewart_And_Miss,lm24_osm_eff_imp,0.007098,282.83,13.42
-M4_Clin_Plus_Stewart_And_Miss,ph_miss,-0.414693,,0.0
-M4_Clin_Plus_Stewart_And_Miss,lac_miss,-0.014503,,0.0
-M4_Clin_Plus_Stewart_And_Miss,alb_miss,-0.203689,,0.0
-M4_Clin_Plus_Stewart_And_Miss,panel_miss,0.264096,,0.0
-M_K3_Locked (train_n=15333),const,-3.799184,,0.0
-M_K3_Locked (train_n=15333),age,0.014233,,0.0
-M_K3_Locked (train_n=15333),female,0.140602,,0.0
-M_K3_Locked (train_n=15333),vent_24h,0.404733,,0.0
-M_K3_Locked (train_n=15333),vaso_24h,0.451692,,0.0
-M_K3_Locked (train_n=15333),propofol_24h,-0.172191,,0.0
-M_K3_Locked (train_n=15333),benzo_24h,0.760187,,0.0
-M_K3_Locked (train_n=15333),dex_24h,-0.085577,,0.0
-M_K3_Locked (train_n=15333),opioid_24h,0.106279,,0.0
-M_K3_Locked (train_n=15333),rass_min_24h_imp,-0.185697,-1.0,0.0
-M_K3_Locked (train_n=15333),log_cr_base_imp,0.222459,0.6931,12.51
-M_K3_Locked (train_n=15333),base_hgb_imp,-0.046078,11.0,12.24
-M_K3_Locked (train_n=15333),log_wbc_base_imp,0.203059,2.4423,14.39
-M_K3_Locked (train_n=15333),e1_d,0.381239,,0.0
-M_K3_Locked (train_n=15333),e2_d,0.840692,,0.0
+model,term,frozen_coef,frozen_mimic_median,eicu_all5350_imputed_pct
+M0_Clinical_Landmark,const,-3.724257,,0.0
+M0_Clinical_Landmark,age,0.013862,,0.0
+M0_Clinical_Landmark,female,0.176407,,0.0
+M0_Clinical_Landmark,vent_24h,0.388372,,0.0
+M0_Clinical_Landmark,vaso_24h,0.497136,,0.0
+M0_Clinical_Landmark,propofol_24h,-0.194891,,0.0
+M0_Clinical_Landmark,benzo_24h,0.785394,,0.0
+M0_Clinical_Landmark,dex_24h,-0.074781,,0.0
+M0_Clinical_Landmark,opioid_24h,0.063235,,0.0
+M0_Clinical_Landmark,rass_min_24h_imp,-0.175884,-1.0,0.0
+M0_Clinical_Landmark,log_cr_base_imp,0.54322,0.6931,12.36
+M0_Clinical_Landmark,base_hgb_imp,-0.050866,11.0,12.19
+M0_Clinical_Landmark,log_wbc_base_imp,0.18774,2.4423,14.24
+M1_Clin_Plus_Routine_pHLacBUN,const,7.499423,,0.0
+M1_Clin_Plus_Routine_pHLacBUN,age,0.00823,,0.0
+M1_Clin_Plus_Routine_pHLacBUN,female,0.204637,,0.0
+M1_Clin_Plus_Routine_pHLacBUN,vent_24h,0.377484,,0.0
+M1_Clin_Plus_Routine_pHLacBUN,vaso_24h,0.420369,,0.0
+M1_Clin_Plus_Routine_pHLacBUN,propofol_24h,-0.147052,,0.0
+M1_Clin_Plus_Routine_pHLacBUN,benzo_24h,0.750025,,0.0
+M1_Clin_Plus_Routine_pHLacBUN,dex_24h,-0.017547,,0.0
+M1_Clin_Plus_Routine_pHLacBUN,opioid_24h,0.061199,,0.0
+M1_Clin_Plus_Routine_pHLacBUN,rass_min_24h_imp,-0.178013,-1.0,0.0
+M1_Clin_Plus_Routine_pHLacBUN,log_cr_base_imp,-0.012038,0.6931,12.36
+M1_Clin_Plus_Routine_pHLacBUN,base_hgb_imp,-0.043341,11.0,12.19
+M1_Clin_Plus_Routine_pHLacBUN,log_wbc_base_imp,0.146492,2.4423,14.24
+M1_Clin_Plus_Routine_pHLacBUN,ph_last_24h_imp,-1.706282,7.38,66.37
+M1_Clin_Plus_Routine_pHLacBUN,log_lac_any_imp,0.596144,0.9555,52.75
+M1_Clin_Plus_Routine_pHLacBUN,log_bun_24h_imp,0.517014,2.9444,12.92
+M2_Clin_Plus_StewartValues_NoMiss,const,7.992557,,0.0
+M2_Clin_Plus_StewartValues_NoMiss,age,0.010393,,0.0
+M2_Clin_Plus_StewartValues_NoMiss,female,0.170172,,0.0
+M2_Clin_Plus_StewartValues_NoMiss,vent_24h,0.361964,,0.0
+M2_Clin_Plus_StewartValues_NoMiss,vaso_24h,0.391759,,0.0
+M2_Clin_Plus_StewartValues_NoMiss,propofol_24h,-0.092317,,0.0
+M2_Clin_Plus_StewartValues_NoMiss,benzo_24h,0.741508,,0.0
+M2_Clin_Plus_StewartValues_NoMiss,dex_24h,-0.006662,,0.0
+M2_Clin_Plus_StewartValues_NoMiss,opioid_24h,0.096475,,0.0
+M2_Clin_Plus_StewartValues_NoMiss,rass_min_24h_imp,-0.188268,-1.0,0.0
+M2_Clin_Plus_StewartValues_NoMiss,log_cr_base_imp,-0.073818,0.6931,12.36
+M2_Clin_Plus_StewartValues_NoMiss,base_hgb_imp,-0.019702,11.0,12.19
+M2_Clin_Plus_StewartValues_NoMiss,log_wbc_base_imp,0.097796,2.4423,14.24
+M2_Clin_Plus_StewartValues_NoMiss,ph_last_24h_imp,-2.095418,7.38,66.37
+M2_Clin_Plus_StewartValues_NoMiss,log_lac_any_imp,0.403072,0.9555,52.75
+M2_Clin_Plus_StewartValues_NoMiss,log_bun_24h_imp,0.391385,2.9444,12.92
+M2_Clin_Plus_StewartValues_NoMiss,acag_imp,0.055725,13.0,36.26
+M2_Clin_Plus_StewartValues_NoMiss,alb_m24_24h_imp,-0.440383,3.3,26.99
+M2_Clin_Plus_StewartValues_NoMiss,sid_elec_imp,0.037178,38.1,14.34
+M2_Clin_Plus_StewartValues_NoMiss,lm24_osm_eff_imp,0.006899,282.83,13.38
+M3_Clin_Plus_OrderingMissOnly,const,-3.335014,,0.0
+M3_Clin_Plus_OrderingMissOnly,age,0.014697,,0.0
+M3_Clin_Plus_OrderingMissOnly,female,0.169122,,0.0
+M3_Clin_Plus_OrderingMissOnly,vent_24h,0.291799,,0.0
+M3_Clin_Plus_OrderingMissOnly,vaso_24h,0.436671,,0.0
+M3_Clin_Plus_OrderingMissOnly,propofol_24h,-0.175279,,0.0
+M3_Clin_Plus_OrderingMissOnly,benzo_24h,0.793265,,0.0
+M3_Clin_Plus_OrderingMissOnly,dex_24h,-0.063004,,0.0
+M3_Clin_Plus_OrderingMissOnly,opioid_24h,0.076741,,0.0
+M3_Clin_Plus_OrderingMissOnly,rass_min_24h_imp,-0.146518,-1.0,0.0
+M3_Clin_Plus_OrderingMissOnly,log_cr_base_imp,0.477304,0.6931,12.36
+M3_Clin_Plus_OrderingMissOnly,base_hgb_imp,-0.050093,11.0,12.19
+M3_Clin_Plus_OrderingMissOnly,log_wbc_base_imp,0.192291,2.4423,14.24
+M3_Clin_Plus_OrderingMissOnly,ph_miss,-0.467382,,0.0
+M3_Clin_Plus_OrderingMissOnly,lac_miss,-0.022123,,0.0
+M3_Clin_Plus_OrderingMissOnly,alb_miss,-0.311782,,0.0
+M3_Clin_Plus_OrderingMissOnly,panel_miss,0.217828,,0.0
+M4_Clin_Plus_Stewart_And_Miss,const,8.118523,,0.0
+M4_Clin_Plus_Stewart_And_Miss,age,0.011144,,0.0
+M4_Clin_Plus_Stewart_And_Miss,female,0.164946,,0.0
+M4_Clin_Plus_Stewart_And_Miss,vent_24h,0.27414,,0.0
+M4_Clin_Plus_Stewart_And_Miss,vaso_24h,0.354497,,0.0
+M4_Clin_Plus_Stewart_And_Miss,propofol_24h,-0.07968,,0.0
+M4_Clin_Plus_Stewart_And_Miss,benzo_24h,0.750723,,0.0
+M4_Clin_Plus_Stewart_And_Miss,dex_24h,-0.001586,,0.0
+M4_Clin_Plus_Stewart_And_Miss,opioid_24h,0.103741,,0.0
+M4_Clin_Plus_Stewart_And_Miss,rass_min_24h_imp,-0.162643,-1.0,0.0
+M4_Clin_Plus_Stewart_And_Miss,log_cr_base_imp,-0.092876,0.6931,12.36
+M4_Clin_Plus_Stewart_And_Miss,base_hgb_imp,-0.021275,11.0,12.19
+M4_Clin_Plus_Stewart_And_Miss,log_wbc_base_imp,0.100607,2.4423,14.24
+M4_Clin_Plus_Stewart_And_Miss,ph_last_24h_imp,-2.076954,7.38,66.37
+M4_Clin_Plus_Stewart_And_Miss,log_lac_any_imp,0.384396,0.9555,52.75
+M4_Clin_Plus_Stewart_And_Miss,log_bun_24h_imp,0.372407,2.9444,12.92
+M4_Clin_Plus_Stewart_And_Miss,acag_imp,0.045872,13.0,36.26
+M4_Clin_Plus_Stewart_And_Miss,alb_m24_24h_imp,-0.393802,3.3,26.99
+M4_Clin_Plus_Stewart_And_Miss,sid_elec_imp,0.038287,38.1,14.34
+M4_Clin_Plus_Stewart_And_Miss,lm24_osm_eff_imp,0.007074,282.83,13.38
+M4_Clin_Plus_Stewart_And_Miss,ph_miss,-0.413583,,0.0
+M4_Clin_Plus_Stewart_And_Miss,lac_miss,-0.013454,,0.0
+M4_Clin_Plus_Stewart_And_Miss,alb_miss,-0.204485,,0.0
+M4_Clin_Plus_Stewart_And_Miss,panel_miss,0.263974,,0.0
+M_K3_Locked (train_n=15330),const,-3.804659,,0.0
+M_K3_Locked (train_n=15330),age,0.014244,,0.0
+M_K3_Locked (train_n=15330),female,0.142556,,0.0
+M_K3_Locked (train_n=15330),vent_24h,0.401432,,0.0
+M_K3_Locked (train_n=15330),vaso_24h,0.452815,,0.0
+M_K3_Locked (train_n=15330),propofol_24h,-0.174401,,0.0
+M_K3_Locked (train_n=15330),benzo_24h,0.764516,,0.0
+M_K3_Locked (train_n=15330),dex_24h,-0.084943,,0.0
+M_K3_Locked (train_n=15330),opioid_24h,0.104609,,0.0
+M_K3_Locked (train_n=15330),rass_min_24h_imp,-0.187543,-1.0,0.0
+M_K3_Locked (train_n=15330),log_cr_base_imp,0.232632,0.6931,12.36
+M_K3_Locked (train_n=15330),base_hgb_imp,-0.046384,11.0,12.19
+M_K3_Locked (train_n=15330),log_wbc_base_imp,0.202411,2.4423,14.24
+M_K3_Locked (train_n=15330),e1_d,0.38007,,0.0
+M_K3_Locked (train_n=15330),e2_d,0.83663,,0.0
